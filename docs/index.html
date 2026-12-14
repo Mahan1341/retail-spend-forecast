@@ -195,7 +195,7 @@ h2{font-size:36px}
   <div>
     <div class="kicker">Applied ML &nbsp;/&nbsp; UCI Online Retail</div>
     <h1><span lang="ru">Сколько потратит<br>покупатель<em>за 30 дней?</em></span><span lang="en">How much will<br>a customer spend<em>in 30 days?</em></span></h1>
-    <p class="lead"><span lang="ru">Два покупателя тратят одинаково. Один берёт одни и те же товары, другой каждый раз выбирает новые. Можно ли по составу корзины точнее предсказать расходы?</span><span lang="en">Two customers spend the same amount. One comes back for the same items, the other tries something new each time. Does that difference help predict how much they’ll spend?</span></p>
+    <p class="lead"><span lang="ru">В истории заказов видно, как часто клиент покупает и сколько тратит. Я проверил, станет ли прогноз точнее, если учесть ещё и состав корзины.</span><span lang="en">Order history tells me how often someone shops and how much they spend. I tested whether knowing which items they bought improved a 30-day forecast.</span></p>
     <div class="actions">
       <a class="primary" href="#results"><span lang="ru">Сравнить модели</span><span lang="en">Compare models</span> <span class="arrow" aria-hidden="true">↓</span></a>
       <a class="source" href="https://github.com/Mahan1341/retail-spend-forecast"><span lang="ru">Код на GitHub</span><span lang="en">Code on GitHub</span> ↗</a>
@@ -221,13 +221,13 @@ h2{font-size:36px}
       </div>
       <div class="stamp">9 / 10</div>
     </div>
-    <figcaption style="position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden"><span lang="ru">Модель с товарными признаками обошла базовую в пяти периодах 2011 года и четырёх периодах 2010 года.</span><span lang="en">Product features beat the baseline in five periods in 2011 and four in 2010.</span></figcaption>
+    <figcaption style="position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden"><span lang="ru">С историей товаров ошибка снизилась в пяти периодах 2011 года и четырёх периодах 2010 года.</span><span lang="en">Product history reduced the error in five periods in 2011 and four in 2010.</span></figcaption>
   </figure>
 </section>
 <section class="block" id="results">
   <div class="kicker">01 &nbsp; / &nbsp; <span lang="ru">Результаты</span><span lang="en">Results</span></div>
-  <h2><span lang="ru">Насколько снизилась ошибка</span><span lang="en">What the items in a basket tell us</span></h2>
-  <p class="intro"><span lang="ru">В 9 из 10 периодов модель с товарными признаками точнее предсказала расходы. Средняя ошибка RMSLE снизилась на 0,22% в 2011 году и на 0,29% в 2010-м.</span><span lang="en">Adding product history lowered the forecast error in 9 of 10 periods. The gains were small. Mean RMSLE fell by 0.22% in 2011 and by 0.29% in 2010.</span></p>
+  <h2><span lang="ru">Ошибка прогноза по датам</span><span lang="en">Forecast error by date</span></h2>
+  <p class="intro"><span lang="ru">С историей товаров CatBoost точнее предсказал расходы в 9 из 10 периодов. Средняя RMSLE снизилась на 0,22% в 2011 году и на 0,29% в 2010-м.</span><span lang="en">CatBoost made better forecasts in 9 of 10 periods when it had access to item histories. Mean RMSLE fell by 0.22% in 2011 and 0.29% in 2010.</span></p>
   <div class="tools">
     <label for="model"><span class="small"><span lang="ru">Сравнить с базовой моделью</span><span lang="en">Compare with baseline</span></span><select id="model" aria-controls="comparison"></select></label>
     <a class="csv" download="rolling_metrics.csv" id="csv"><span lang="ru">Все результаты в CSV</span><span lang="en">All results as CSV</span> ↓</a>
@@ -238,50 +238,50 @@ h2{font-size:36px}
     <div class="legend">
       <span class="better"><span lang="ru">Ошибка ниже</span><span lang="en">Lower error</span></span>
       <span class="worse"><span lang="ru">Ошибка выше</span><span lang="en">Higher error</span></span>
-      <span style="color:var(--sub)"><span lang="ru">Ноль соответствует базовой модели</span><span lang="en">Zero marks the baseline</span></span>
+      <span style="color:var(--sub)"><span lang="ru">0 — базовая модель</span><span lang="en">0 = baseline</span></span>
     </div>
     <details><summary><span lang="ru">Число покупателей и ошибки по датам</span><span lang="en">Customer counts and errors by date</span></summary>
       <div class="scroll"><table><thead><tr><th><span lang="ru">Начало</span><span lang="en">Start</span></th><th><span lang="ru">Покупатели</span><span lang="en">Customers</span></th><th><span lang="ru">База</span><span lang="en">Baseline</span></th><th><span lang="ru">Модель</span><span lang="en">Model</span></th><th>Δ RMSLE</th></tr></thead><tbody id="rows"></tbody></table></div>
     </details>
   </div>
   <noscript><span lang="ru">Включите JavaScript для сравнения моделей.</span><span lang="en">Enable JavaScript to compare models.</span></noscript>
-  <p class="note"><span lang="ru">Каждая строка охватывает 30 дней с указанной даты. Чтобы получить Δ RMSLE, из ошибки выбранной модели вычитаем ошибку базовой. 95%-й интервал для средней разницы за год рассчитан по 2 000 парных бутстрэп-выборок. В каждой выборке все наблюдения одного покупателя остаются вместе. Даты фиксированы.</span><span lang="en">Each row covers 30 days starting on the given date. Δ RMSLE is the selected model’s error minus the baseline error. The 95% intervals for each year use 2,000 paired bootstrap samples. All records of each sampled customer stay together. The dates are fixed.</span></p>
+  <p class="note"><span lang="ru">В каждой строке показан прогноз на 30 дней с указанной даты. Δ RMSLE — разница между ошибкой выбранной модели и базовой. Для оценки 95%-го доверительного интервала я 2 000 раз пересобрал выборку покупателей с возвращением. Все наблюдения одного покупателя попадали в выборку вместе. Даты оставались прежними.</span><span lang="en">Each forecast covers 30 days from the date shown. Δ RMSLE is the selected model’s error minus the baseline error. I estimated 95% confidence intervals from 2,000 paired bootstrap samples of customers. Each shopper’s records stayed together across the same dates.</span></p>
 </section>
 <aside class="finding">
-  <div><div class="kicker">02 &nbsp; / &nbsp; <span lang="ru">Проверка гипотезы</span><span lang="en">Sanity check</span></div>
-    <h2><span lang="ru">А если поменять корзины местами?</span><span lang="en">What if we swap baskets?</span></h2></div>
+  <div><div class="kicker">02 &nbsp; / &nbsp; <span lang="ru">Контрольный эксперимент</span><span lang="en">Control experiment</span></div>
+    <h2><span lang="ru">Чужая история покупок</span><span lang="en">Swapping purchase histories</span></h2></div>
   <div>
-    <p><span lang="ru">Покупателей сгруппировали по числу заказов и давности последней покупки. Когда внутри групп перемешали товарные признаки, преимущество исчезло. В 2011 году средняя RMSLE выросла с 2,38830 до 2,39560 при базовом значении 2,39358. В 2010 году результат повторился.</span><span lang="en">Customers were grouped by order count and time since their last purchase. Shuffling product profiles within those groups erased the gain. In 2011, mean RMSLE rose from 2.38830 to 2.39560, above the 2.39358 baseline. The same pattern held in 2010.</span></p>
-    <button id="swap"><span lang="ru">Посмотреть результат перестановки</span><span lang="en">See the shuffled results</span> ↑</button>
+    <p><span lang="ru">Я сгруппировал клиентов по числу заказов и времени с последней покупки. Затем перемешал между ними сведения о товарах внутри каждой группы. В 2011 году RMSLE выросла с 2,38830 до 2,39560. Даже у базовой модели ошибка была меньше — 2,39358. В 2010 году преимущество тоже исчезло.</span><span lang="en">I grouped customers by order count and time since their last purchase, then shuffled product histories within each group. In 2011, RMSLE rose from 2.38830 to 2.39560, above the baseline of 2.39358. The gain disappeared in 2010 too.</span></p>
+    <button id="swap"><span lang="ru">Сравнить с базовой моделью</span><span lang="en">Compare shuffled histories</span> ↑</button>
   </div>
 </aside>
 <section class="block" id="method">
   <div class="kicker">03 &nbsp; / &nbsp; <span lang="ru">Метод</span><span lang="en">Method</span></div>
-  <h2><span lang="ru">Как устроен прогноз</span><span lang="en">How the forecast works</span></h2>
-  <p class="intro"><span lang="ru">В зависимости от периода новый заказ делали лишь 23–34% прежних клиентов. Поэтому одна модель CatBoost оценивает вероятность покупки, а другая прогнозирует сумму в логарифмической шкале при условии, что заказ будет.</span><span lang="en">Only 23–34% of existing customers placed an order in a given 30-day period. A CatBoost classifier estimates the probability of a purchase. A second model estimates log spending conditional on a purchase.</span></p>
+  <h2><span lang="ru">Вероятность заказа и сумма покупки</span><span lang="en">Purchase probability and amount</span></h2>
+  <p class="intro"><span lang="ru">За 30 дней новый заказ делали от 23 до 34% прежних покупателей. У остальных сумма покупок равнялась нулю. Поэтому я обучил две модели CatBoost. Первая оценивает вероятность заказа, вторая — логарифм суммы покупок при условии, что клиент вернётся.</span><span lang="en">Only 23% to 34% of existing customers placed an order in a given 30-day period. Everyone else spent zero. I trained one CatBoost model to estimate the chance of a purchase and another to estimate log spending among buyers.</span></p>
   <div class="steps">
     <article>
       <div class="tag">A &nbsp; / &nbsp; SKU</div>
       <h3><span lang="ru">Повторные покупки</span><span lang="en">Repeat purchases</span></h3>
-      <p><span lang="ru">Как часто другие покупатели снова берут тот же товар в течение 7, 14, 30 или 60 дней? Эти частоты вместе с историей корзины помогают оценить вероятность нового заказа. Модель суммы остаётся прежней.</span><span lang="en">How often do other shoppers buy the same item again within 7, 14, 30 or 60 days? These rates and the shopper’s basket history feed the probability model. The spending model stays the same.</span></p>
+      <p><span lang="ru">Для каждого товара я посчитал, какая доля других покупателей вернулась за ним в течение 7, 14, 30 и 60 дней. Эти признаки добавил только в модель вероятности заказа.</span><span lang="en">For each item, I estimated the share of other buyers who bought it again within 7, 14, 30 and 60 days. I added these rates only to the purchase classifier.</span></p>
     </article>
     <article>
       <div class="tag">B &nbsp; / &nbsp; Hazard</div>
       <h3><span lang="ru">День следующего заказа</span><span lang="en">Time to next order</span></h3>
-      <p><span lang="ru">Второй подход оценивает шанс заказа на каждый день, пока покупатель не вернулся. Он дал меньшую ошибку лишь в 4 из 10 периодов. Для прогноза расходов за месяц такая детализация не окупилась.</span><span lang="en">A daily model estimates the chance of a purchase each day until the first order. It beat the baseline in just 4 of 10 periods. Daily timing added little to the monthly spend forecast.</span></p>
+      <p><span lang="ru">Для каждого из 30 дней я оценил вероятность первого заказа при условии, что до этого дня покупок не было. Такой прогноз снизил ошибку только в 4 из 10 периодов.</span><span lang="en">For each day I estimated the probability of a first order, conditional on no purchase so far. The daily model beat the baseline in just 4 of 10 periods.</span></p>
     </article>
     <article>
       <div class="tag">C &nbsp; / &nbsp; Monte Carlo</div>
-      <h3><span lang="ru">Когда закончится запас</span><span lang="en">Running out of stock</span></h3>
-      <p><span lang="ru">У магазина нет данных об остатках у клиента. Модель проверяет 384 сценария расхода запасов на покупателя. После калибровки она тоже выиграла в 9 периодах. Устойчивого преимущества перед более простой моделью SKU у неё нет.</span><span lang="en">The retailer cannot see customers’ remaining supplies. A simulation samples 384 scenarios per shopper. After calibration, it also won 9 periods but trailed the SKU model on average in 2010. The simpler SKU model is the practical choice here.</span></p>
+      <h3><span lang="ru">Запасы у покупателей</span><span lang="en">Customer inventory</span></h3>
+      <p><span lang="ru">По чекам нельзя узнать, сколько товара осталось у клиента. Для каждого покупателя я смоделировал 384 сценария пополнения запасов. После калибровки модель обошла базовую в 9 периодах. Более простой вариант с историей товаров выиграл столько же раз.</span><span lang="en">Receipts don’t show how much a customer has left. I simulated 384 replenishment scenarios per customer. After calibration, the model beat the baseline in 9 periods, the same count as the simpler product history model.</span></p>
     </article>
   </div>
   <details class="method">
-    <summary><span lang="ru">Данные, формула и проверка на прошлых периодах</span><span lang="en">Data, formula and evaluation protocol</span></summary>
-    <p><span lang="ru">Цель прогноза — сумма покупок в фунтах за следующие 30 дней. Строки отмен и возвратов исключены. Если заказов нет, сумма равна нулю. У каждого покупателя до начала периода есть хотя бы один заказ.</span><span lang="en">The target is gross spend in GBP over the next 30 days. Cancellations and returns are excluded. Customers with no orders in the period spend zero. Each customer has at least one previous purchase.</span></p>
-    <p><span lang="ru">Базовая модель использует давность, частоту и суммы заказов, размеры корзин и динамику трат. Прогноз равен exp(p × m) − 1, где p — вероятность покупки, m — оценка среднего ln(1 + сумма) при покупке. Такая шкала соответствует RMSLE. Складывать прогнозы для оценки выручки магазина некорректно.</span><span lang="en">The baseline uses recency, frequency, spend, basket sizes and spending trends. The forecast is exp(p × m) − 1, where p is purchase probability and m estimates the conditional mean of ln(1 + spend) for buyers. This scale matches RMSLE. Summing these forecasts would give a biased estimate of store revenue.</span></p>
-    <p><span lang="ru">В каждом году первые пять периодов нужны для обучения, следующие пять — для проверки. Перед каждым прогнозом в обучение попадают только полностью завершённые периоды. При расчёте частот повторной покупки товара исключены сам покупатель и наблюдения с неполным сроком.</span><span lang="en">In each year, the first five periods train the models and the next five evaluate them. Training expands only after a whole target period ends. Product repeat rates exclude the customer being scored and histories too short for the specified horizon.</span></p>
-    <p><span lang="ru">Для разработки использовались данные с декабря 2010 года по 8 декабря 2011 года. Затем тот же код проверили на данных с декабря 2009 года по ноябрь 2010 года. Это один магазин, и часть клиентов могла вернуться в следующем году. Результат не показывает, как модель сработает в другом магазине.</span><span lang="en">Development used December 2010 through 8 December 2011. The same modelling code then ran on December 2009 through November 2010. Both samples come from the same retailer and some customers may appear in both. Transfer to another retailer remains untested.</span></p>
+    <summary><span lang="ru">Расчёт прогноза и выбор дат</span><span lang="en">Forecast formula and evaluation dates</span></summary>
+    <p><span lang="ru">Для прогноза я отбирал клиентов, у которых к началу периода был хотя бы один заказ. Сумму считал в фунтах за следующие 30 дней. Отмены исключал, возвраты из прошлых покупок не вычитал.</span><span lang="en">I included customers with at least one previous order and totalled their purchases in pounds over the following 30 days. I excluded cancellations and did not subtract returns from earlier purchases.</span></p>
+    <p><span lang="ru">Базовая модель учитывает частоту заказов, давность последней покупки, размеры корзин и динамику трат. Прогноз равен exp(p × m) − 1. Здесь p обозначает вероятность заказа, а m — оценку среднего ln(1 + сумма) среди покупателей. Такая формула подходит для RMSLE. Сумма индивидуальных прогнозов обычно занижает ожидаемую выручку магазина.</span><span lang="en">The baseline uses recency, order frequency, basket sizes and spending trends. I calculate exp(p × m) − 1, where p is the chance of a purchase and m estimates the mean of ln(1 + spend) among buyers. The formula fits the RMSLE objective. Adding up the forecasts will generally underestimate expected revenue.</span></p>
+    <p><span lang="ru">В каждом году я обучил модели на первых пяти периодах и проверил на следующих пяти. Перед очередным прогнозом добавлял в обучение только завершённые периоды. При расчёте повторных покупок исключал самого клиента и тех, за кем наблюдал слишком мало дней.</span><span lang="en">I used the first five periods of each year for initial training and the next five for evaluation. At each step I added only completed periods to the training set. Repeat rates exclude the customer being scored and anyone with too little follow-up time.</span></p>
+    <p><span lang="ru">Сначала я работал с данными с 1 декабря 2010 года по 8 декабря 2011 года. Затем запустил тот же код на более ранних данных, с 1 декабря 2009 года по 30 ноября 2010 года. Обе выборки из одного магазина. Часть клиентов могла попасть в обе.</span><span lang="en">I developed the models on data from 1 December 2010 to 8 December 2011, then ran the same code on the earlier period from 1 December 2009 to 30 November 2010. Both samples come from one retailer and may include some of the same customers.</span></p>
   </details>
 </section>
 </main>
@@ -290,7 +290,7 @@ h2{font-size:36px}
     <a href="https://doi.org/10.24432/C5BW33">Online Retail</a> (2015),
     <a href="https://doi.org/10.24432/C5CG6D">Online Retail II</a> (2012) ·
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-    <span lang="ru">Для анализа отобраны и агрегированы покупки с известным покупателем.</span><span lang="en">Transactions were filtered to identified purchases and aggregated for analysis.</span></p>
+    <span lang="ru">Я исключил строки без идентификатора клиента и объединил покупки по заказам.</span><span lang="en">I filtered out rows without a customer ID and grouped the remaining purchases by invoice.</span></p>
   <p><a class="portfolio" href="https://mahan1341.github.io/#projects">← <span lang="ru">Все проекты</span><span lang="en">All projects</span></a> &nbsp; · &nbsp; <a href="#top"><span lang="ru">Наверх</span><span lang="en">Back to top</span> ↑</a></p>
 </footer>
 </div>
@@ -301,27 +301,27 @@ const csv = "year,start,customers,model,rmsle,delta_vs_base,brier,mean_probabili
 const models = {
  sku:[
    ["История товаров (SKU)", "Product history (SKU)"],
-   ["CatBoost учитывает повторные покупки отдельных товаров. Модель уступила базовой лишь однажды, на 0,00058 RMSLE за период со 2 октября 2010 года.", "The model adds individual product histories to order-level features. It lost only once, by 0.00058 RMSLE in the period starting 2 October 2010."]
+   ["Единственный проигрыш пришёлся на период со 2 октября 2010 года. У модели с историей товаров RMSLE оказалась на 0,00058 выше базовой.","Only the period starting 2 October 2010 favoured the baseline, by 0.00058 RMSLE."]
  ],
  shuffled:[
    ["Перемешанные корзины", "Shuffled profiles"],
-   ["Товарные признаки перемешаны внутри групп покупателей с похожей частотой и давностью заказов. Средняя ошибка превысила базовую в обоих годах.", "Each customer received a product profile from the same recency and frequency group. Mean error rose above the baseline in both years."]
+   ["Клиентам с похожей историей заказов я случайно поменял товарные признаки. В обоих годах средняя ошибка стала выше базовой.","I shuffled product profiles among customers with similar order histories. Mean error rose above the baseline in both years."]
  ],
  no_qty:[
    ["SKU без трёх признаков количества","SKU without three quantity features"],
-   ["Три новых признака количества убраны. В базовой модели остался типичный размер корзины. Средняя ошибка ниже, чем у полной модели SKU, но в 2010 году этот вариант обошёл базовую модель лишь трижды.", "Three new quantity features were removed. The baseline still includes typical basket size. Mean error fell below the full SKU model’s, but this variant beat the baseline only three times in 2010."]
+   ["Я убрал три признака, связанных с количеством единиц товара. Типичный размер корзины остался в базовой модели. В 2010 году этот вариант выиграл у неё только в трёх периодах.","I removed three item quantity features. The baseline still uses typical basket size. This variant beat it in only three periods in 2010."]
  ],
  hazard:[
    ["Дневная вероятность заказа","Daily purchase hazard"],
-   ["Модель оценивает шанс остаться без заказа к концу каждого дня. Из него получается вероятность покупки за месяц. Итог почти совпал с базовой моделью в 2011 году и оказался хуже в 2010-м.", "Daily purchase probabilities are combined through a survival function. The result almost matched the baseline in 2011 and was worse in 2010."]
+   ["Вместо одного прогноза на 30 дней я оценил вероятность покупки по дням. В 2011 году средняя ошибка почти не изменилась, в 2010-м выросла.","I estimated the chance of an order day by day. Mean error was almost unchanged in 2011 and increased in 2010."]
  ],
  stock:[
    ["Симуляция с калибровкой","Calibrated simulation"],
-   ["CatBoost корректирует прогноз по 384 сценариям расхода запасов. Симуляция обошла SKU в 2011 году и уступила ей в 2010-м. Интервалы разницы между ними включают ноль.", "CatBoost corrects the estimates from 384 replenishment scenarios. The simulation leads SKU in 2011 and trails it in 2010. The intervals for the difference between them include zero."]
+   ["После калибровки в CatBoost симуляция оказалась точнее модели SKU в 2011 году и уступила ей в 2010-м. В обоих годах интервал разницы между моделями включает ноль.","After CatBoost calibration, the simulation beat the SKU model in 2011 and trailed it in 2010. Both intervals for the difference between the models include zero."]
  ],
  stock_raw:[
    ["Симуляция без калибровки","Uncalibrated simulation"],
-   ["Без калибровки симуляция проиграла во всех десяти периодах. У этого графика другой масштаб.", "Without calibration, the simulation lost in all ten periods. The axis expands to show the larger errors."]
+   ["Без калибровки ошибка была выше базовой во всех десяти периодах. Шкала графика доходит до +0,50 RMSLE.","Without calibration, the simulation lost to the baseline in all ten periods. The scale extends to +0.50 RMSLE."]
  ]
 };
 const $ = id => document.getElementById(id);
