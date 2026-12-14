@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="340" viewBox="0 0 1150 340" role="img" aria-labelledby="title description">
+<title id="title">Прогноз трат за 30 дней</title>
+<desc id="description">Модель SKU снизила ошибку в 9 из 10 периодов.</desc>
+<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#f8f6ef" stroke-opacity=".15" fill="none"/></pattern></defs>
+<rect width="1150" height="340" rx="8" fill="#143f36"/><rect width="1150" height="340" rx="8" fill="url(#grid)"/>
+<text x="40" y="52" font-family="monospace" font-size="16" fill="#c0d8c6" letter-spacing="1.6">UCI ONLINE RETAIL    /    CATBOOST</text>
+<text x="38" y="128" font-family="Georgia,serif" font-size="51" fill="#fff9e9" >Покупки</text>
+<text x="38" y="184" font-family="Georgia,serif" font-size="51" fill="#fff9e9" font-style="italic">и прогноз трат</text>
+<text x="40" y="254" font-family="Arial,sans-serif" font-size="21" fill="#e6e8d8" >История товаров снизила RMSLE</text>
+<text x="40" y="286" font-family="Arial,sans-serif" font-size="21" fill="#e6e8d8" >в 9 из 10 периодов.</text>
+<polygon points="497,29 508,34 519,29 530,34 541,29 552,34 563,29 574,34 585,29 596,34 607,29 618,34 629,29 640,34 651,29 662,34 673,29 684,34 695,29 706,34 717,29 728,34 739,29 750,34 761,29 772,34 783,29 794,34 805,29 816,34 827,29 838,34 849,29 860,34 871,29 882,34 893,29 904,34 915,29 926,34 937,29 948,34 959,29 970,34 981,29 992,34 1003,29 1014,34 1025,29 1036,34 1047,29 1058,34 1069,29 1080,34 1091,29 1091,311 1080,306 1069,311 1058,306 1047,311 1036,306 1025,311 1014,306 1003,311 992,306 981,311 970,306 959,311 948,306 937,311 926,306 915,311 904,306 893,311 882,306 871,311 860,306 849,311 838,306 827,311 816,306 805,311 794,306 783,311 772,306 761,311 750,306 739,311 728,306 717,311 706,306 695,311 684,306 673,311 662,306 651,311 640,306 629,311 618,306 607,311 596,306 585,311 574,306 563,311 552,306 541,311 530,306 519,311 508,306 497,311" fill="#fff9e9"/>
+<text x="526" y="73" font-family="monospace" font-size="16" fill="#1b372d" font-weight="bold">Δ RMSLE  /  SKU − БАЗА</text>
+<text x="1064" y="73" font-family="monospace" font-size="15" fill="#186854" text-anchor="end">↓ Меньше лучше</text>
+<path d="M526 89H1064" stroke="#8c9a8f" stroke-dasharray="4 4"/><path d="M526 137H1064" stroke="#727e74"/>
+<rect x="536" y="137.00" width="28" height="59.53" fill="#1b705c"/>
+<text x="550" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">07</text>
+<rect x="588" y="137.00" width="28" height="63.93" fill="#1b705c"/>
+<text x="602" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">08</text>
+<rect x="640" y="137.00" width="28" height="26.84" fill="#1b705c"/>
+<text x="654" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">09</text>
+<rect x="692" y="137.00" width="28" height="26.98" fill="#1b705c"/>
+<text x="706" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">10</text>
+<rect x="744" y="137.00" width="28" height="23.62" fill="#1b705c"/>
+<text x="758" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">11</text>
+<text x="654" y="285" font-family="monospace" font-size="19" fill="#233930" font-weight="bold" text-anchor="middle">2011</text>
+<rect x="816" y="137.00" width="28" height="79.18" fill="#1b705c"/>
+<text x="830" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">07</text>
+<rect x="868" y="137.00" width="28" height="91.24" fill="#1b705c"/>
+<text x="882" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">08</text>
+<rect x="920" y="137.00" width="28" height="23.50" fill="#1b705c"/>
+<text x="934" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">09</text>
+<rect x="972" y="132.59" width="28" height="4.41" fill="#ac3b30"/>
+<text x="986" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">10</text>
+<text x="986" y="120" font-family="monospace" font-size="14" fill="#a53931" text-anchor="middle">+0,00058</text>
+<rect x="1024" y="137.00" width="28" height="82.55" fill="#1b705c"/>
+<text x="1038" y="253" font-family="monospace" font-size="15" fill="#495d54" text-anchor="middle">11</text>
+<text x="934" y="285" font-family="monospace" font-size="19" fill="#233930" font-weight="bold" text-anchor="middle">2010</text>
+</svg>

@@ -1,0 +1,18 @@
+{
+  "experiments/__init__.py": "63054c5aa1de719d16986e84c9a9e240c7ca297a6616b4a0855afdb7643945a8",
+  "experiments/__main__.py": "2b6ce7a22b144f045edcf3b383eae4bfe835617b0ec8673ff44a10e05a3b5036",
+  "experiments/common.py": "7841236700ff026fef6af5680e1bd6ef117e965fb07bd8ede39b1670a2ff36e8",
+  "experiments/data.py": "ae4df7c724d99e8ba9030732ac531282a7183e8790bd1672606ba1d9a215bf72",
+  "experiments/products.py": "83413ef02ed9e397a99b6b04810922bbf2307291478ede897f68215acadb755d",
+  "experiments/stability.py": "3508a9ed0d6d66ced1fa5dd8b91694dcf4f4120a2d217828f15551f8ec6a837e",
+  "experiments/stage3.py": "9532eb546a50ecf6cc5501611c48f9cb65001ea7d62605588728ed28759fecc3",
+  "experiments/stage4.py": "a4769e0fac65e4315de746bc8c81f9665c8b8ccf1dd81a7ee7ab056eb691ce79",
+  "experiments/stage5.py": "2c8883d41c007536d97a2198690c1b3e9679a0a0cb2d4c0c981187a1b38ee1bd",
+  "experiments/stock.py": "4c0e6483318c7a2974329f5803338c8acc90021ed125226abd7e19f26cd3469d",
+  "retail/__init__.py": "f51b739183fa42522f6fa9a59517faa7032417c370d767a727d4abb558caa43d",
+  "retail/__main__.py": "683d5599b574dfe8a1cf8647d3e78c072726142d2ea76807bc924d20e52b0f5d",
+  "retail/evaluation.py": "5b62d6a057c53eeb5b1017eea001b767059d9348c3fb1b7a53296e19b704a6d2",
+  "retail/models.py": "7dfe5df67e0ca97a0afbb0af9765112da422dc41104ea47cd8862f2b7d76af8c",
+  "retail/source.py": "ab99ae361cfd673c07a719bfc93260e21921c5aace4c8a79114472700ace668d",
+  "retail/windows.py": "b8aaad268bb23507d788da9df6206b6f8f50a204bcf746b1b1485853e5d09730"
+}
