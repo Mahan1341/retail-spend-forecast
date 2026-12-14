@@ -186,7 +186,7 @@ h2{font-size:36px}
 <body id="top">
 <div class="wrap">
 <header>
-  <a class="brand" href="#top"><span class="logo" aria-hidden="true">VG</span><span lang="ru">Владимир Гаранин</span><span lang="en">Vladimir Garanin</span></a>
+  <a class="brand portfolio" href="https://mahan1341.github.io/"><span class="logo" aria-hidden="true">VG</span><span lang="ru">Владимир Гаранин</span><span lang="en">Vladimir Garanin</span></a>
   <nav><a href="#results"><span lang="ru">Результаты</span><span lang="en">Results</span></a><a href="#method"><span lang="ru">Метод</span><span lang="en">Method</span></a><a href="https://github.com/Mahan1341/retail-spend-forecast">GitHub ↗</a></nav>
   <div class="langs" role="group" aria-label="Язык / Language"><button id="ru" aria-pressed="true" aria-label="Русский">RU</button><button id="en" aria-pressed="false" aria-label="English">EN</button></div>
 </header>
@@ -291,7 +291,7 @@ h2{font-size:36px}
     <a href="https://doi.org/10.24432/C5CG6D">Online Retail II</a> (2012) ·
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
     <span lang="ru">Для анализа отобраны и агрегированы покупки с известным покупателем.</span><span lang="en">Transactions were filtered to identified purchases and aggregated for analysis.</span></p>
-  <p><a href="#top"><span lang="ru">Наверх</span><span lang="en">Back to top</span> ↑</a> &nbsp; · &nbsp; <a href="https://github.com/Mahan1341/retail-spend-forecast">GitHub ↗</a></p>
+  <p><a class="portfolio" href="https://mahan1341.github.io/#projects">← <span lang="ru">Все проекты</span><span lang="en">All projects</span></a> &nbsp; · &nbsp; <a href="#top"><span lang="ru">Наверх</span><span lang="en">Back to top</span> ↑</a></p>
 </footer>
 </div>
 <script>
@@ -364,6 +364,9 @@ function language(next){
   const key = $("model").value || "sku";
   lang=next;
   document.documentElement.lang=lang;
+  for(const a of document.querySelectorAll("a.portfolio")){
+    a.href="https://mahan1341.github.io/"+t("","en/")+(a.classList.contains("brand")?"":"#projects");
+  }
   document.title=t("Прогноз трат за 30 дней · Владимир Гаранин","Forecasting 30-day spend · Vladimir Garanin");
   for (const id of ["en","ru"]) $(id).setAttribute("aria-pressed",id===lang);
   $("model").replaceChildren(...Object.entries(models).map(([k,item])=>new Option(t(...item[0]), k)));
