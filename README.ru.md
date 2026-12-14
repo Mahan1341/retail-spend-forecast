@@ -1,6 +1,6 @@
 # Сколько потратит покупатель за 30 дней
 
-[English](README.md) · [Результаты по датам](results/rolling_metrics.csv) · [Сравнение моделей](results/evaluation.json)
+[English](README.md) · [Сравнить модели на интерактивном графике](https://mahan1341.github.io/retail-spend-forecast/) · [Результаты по датам](results/rolling_metrics.csv) · [Сравнение моделей](results/evaluation.json)
 
 ![Изменение RMSLE по периодам. В девяти случаях ошибка снизилась, в одном немного выросла.](figures/comparison-ru.svg)
 

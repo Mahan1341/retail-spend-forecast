@@ -1,6 +1,6 @@
 # Forecasting 30-day customer spend
 
-[По-русски](README.ru.md) · [Results by date](results/rolling_metrics.csv) · [Model comparisons](results/evaluation.json)
+[По-русски](README.ru.md) · [Explore the interactive comparison](https://mahan1341.github.io/retail-spend-forecast/?lang=en) · [Results by date](results/rolling_metrics.csv) · [Model comparisons](results/evaluation.json)
 
 ![Change in RMSLE for each 30-day period. Nine decreases and one small increase.](figures/comparison-en.svg)
 

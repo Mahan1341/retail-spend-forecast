@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прогноз трат за 30 дней · Владимир Гаранин</title>
+<meta name="description" content="Как история повторных покупок влияет на прогноз трат. CatBoost, 10 периодов, UCI Online Retail. Исследование Владимира Гаранина.">
+<meta name="theme-color" content="#f8f6ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%2316443b'/%3E%3Cpath stroke='%23f8f6ef' fill='none' stroke-width='3' d='M6 17h28l-4 14H10zM12 17l6-9m4 0 6 9'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#212c27;--sub:#505c55;--red:#983d36;--teal:#126454;--green:#123f36;--paper:#f8f6ef;--line:#c8c9bc;--serif:Georgia,"Times New Roman",serif;--mono:"Courier New",monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.53 Arial,Helvetica,sans-serif}
+html[lang=ru] [lang=en],html[lang=en] [lang=ru]{display:none!important}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--red)}
+button,select{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #c97a28;outline-offset:4px}
+button{border:none;background:none;padding:0}
+::selection{background:#e8cabb;color:#162721}
+.wrap{max-width:1232px;margin:auto;padding:0 48px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3,.brand{font-family:var(--serif);font-weight:400}
+h1,h2{letter-spacing:-.043em;line-height:1.04}
+h1{font-size:clamp(51px,4.92vw,69px);margin:29px 0 25px}
+h1 em{display:block;color:var(--red)}
+h2{font-size:clamp(38px,3.8vw,54px);max-width:900px}
+h3{font-size:28px;line-height:1.14;letter-spacing:-.025em}
+.kicker,.axis,.small,.tag{font:700 12px/1.45 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.kicker{color:var(--teal);display:flex;align-items:center;gap:12px}
+.kicker:before{content:"";width:26px;height:2px;background:currentColor}
+header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:22px}
+.brand{font-size:22px;letter-spacing:-.035em;display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo{width:37px;height:37px;display:grid;place-items:center;background:var(--green);color:var(--paper);font:bold italic 19px var(--serif);letter-spacing:-.15em;padding-right:4px;border-radius:50%}
+nav,.langs,.actions{display:flex;align-items:center}
+nav{margin-left:auto;gap:28px;font-size:14px}
+nav a,.actions a{text-decoration:none}
+.langs{border-left:1px solid var(--line);padding-left:17px;gap:4px}
+.langs button{color:var(--sub);padding:7px 8px;font:700 13px var(--mono);border-radius:3px}
+.langs [aria-pressed=true]{color:var(--paper);background:var(--green)}
+.hero{display:grid;grid-template-columns:1.19fr 1fr;gap:5%;padding:50px 0 54px;align-items:center}
+.lead{max-width:510px;color:var(--sub);font-size:clamp(17px,1.35vw,19px);line-height:1.56;text-wrap:pretty}
+.actions{gap:26px;margin-top:32px;font-size:15px}
+.primary{display:inline-flex;align-items:center;gap:22px;color:white;background:var(--green);padding:13px 20px;border-radius:4px}
+.primary:hover{background:#1c5f50;color:white}
+.arrow{line-height:1;font-size:20px}
+.actions .source{border-bottom:1px solid var(--line)}
+.art{height:clamp(450px,38vw,505px);position:relative;display:grid;place-items:center;overflow:hidden;background-color:#16493e;background-image:linear-gradient(135deg,#28625455,#0829206e),linear-gradient(#f6f5dc14 1px,transparent 1px),linear-gradient(90deg,#f6f5dc14 1px,transparent 1px);background-size:auto,32px 32px,32px 32px;border-radius:4px;isolation:isolate}
+.art:before,.art:after{content:"";position:absolute;z-index:-1;aspect-ratio:1;border:1px solid #e8dfb537;border-radius:100%;width:82%;left:-46%;bottom:-37%;box-shadow:0 0 0 17px #12413525,0 0 0 18px #e8dfb524,0 0 0 35px #12413525,0 0 0 36px #e8dfb51a,0 0 0 53px #12413525,0 0 0 54px #e8dfb516}
+.art:after{left:70%;bottom:64%;width:58%}
+.plus{position:absolute;inset:18px;color:#e8dfb580;display:flex;align-items:stretch;justify-content:space-between;font:18px/1 var(--mono)}
+.plus span{display:flex;justify-content:space-between;flex-direction:column}
+.art{grid-template-rows:minmax(0,1fr)}
+.ticket{transform:rotate(-6deg);width:272px;font:14px/1.3 var(--mono);filter:drop-shadow(4px 11px 1px #051e181c) drop-shadow(12px 21px 14px #03181560);color:#24302a}
+.slip{padding:27px 25px 24px;text-align:center;background:linear-gradient(178deg,#fffdf0,#f6f0dc 49%,#ede7d6 51%,#faf6e9 56%,#fdfae9);clip-path:polygon(0% 0,2% 5px,4% 0,6% 5px,8% 0,10% 5px,12% 0,14% 5px,16% 0,18% 5px,20% 0,22% 5px,24% 0,26% 5px,28% 0,30% 5px,32% 0,34% 5px,36% 0,38% 5px,40% 0,42% 5px,44% 0,46% 5px,48% 0,50% 5px,52% 0,54% 5px,56% 0,58% 5px,60% 0,62% 5px,64% 0,66% 5px,68% 0,70% 5px,72% 0,74% 5px,76% 0,78% 5px,80% 0,82% 5px,84% 0,86% 5px,88% 0,90% 5px,92% 0,94% 5px,96% 0,98% 5px,100% 0,100% 100%,98% calc(100% - 5px),96% 100%,94% calc(100% - 5px),92% 100%,90% calc(100% - 5px),88% 100%,86% calc(100% - 5px),84% 100%,82% calc(100% - 5px),80% 100%,78% calc(100% - 5px),76% 100%,74% calc(100% - 5px),72% 100%,70% calc(100% - 5px),68% 100%,66% calc(100% - 5px),64% 100%,62% calc(100% - 5px),60% 100%,58% calc(100% - 5px),56% 100%,54% calc(100% - 5px),52% 100%,50% calc(100% - 5px),48% 100%,46% calc(100% - 5px),44% 100%,42% calc(100% - 5px),40% 100%,38% calc(100% - 5px),36% 100%,34% calc(100% - 5px),32% 100%,30% calc(100% - 5px),28% 100%,26% calc(100% - 5px),24% 100%,22% calc(100% - 5px),20% 100%,18% calc(100% - 5px),16% 100%,14% calc(100% - 5px),12% 100%,10% calc(100% - 5px),8% 100%,6% calc(100% - 5px),4% 100%,2% calc(100% - 5px),0% 100%)}
+.basket{width:48px;height:38px;display:block;margin:auto auto 4px}
+.shop{font:bold 23px/1.2 var(--mono);letter-spacing:.055em}
+.serial{font:12px/1.4 var(--mono);letter-spacing:.065em;margin-top:3px}
+.dashed{border-top:1.5px dashed #5e655c;margin:15px 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.row b{font-size:17px}
+.marks{display:flex;gap:7px}
+.marks i{display:block;width:21px;height:21px;background:var(--teal);color:white;font:700 normal 16px/21px Arial;border-radius:1px}
+.marks i.miss{background:var(--red)}
+.year{margin-top:10px}
+.total{font-size:12px;font-weight:bold;text-transform:uppercase;max-width:99px;line-height:1.3;text-align:left}
+.stamp{position:absolute;right:-21px;bottom:79px;border:3px solid currentColor;border-radius:6px;transform:rotate(15deg);color:#a5362d;box-shadow:inset 0 0 0 2px #faf6e9,inset 0 0 0 3px #a5362dad;background:#faf6e9;font:700 39px/1.12 var(--mono);letter-spacing:-.08em;padding:4px 14px 3px 11px}
+.barcode{background:repeating-linear-gradient(90deg,#26362e 0 2px,transparent 2px 4px,#26362e 4px 5px,transparent 5px 8px,#26362e 8px 12px,transparent 12px 13px,#26362e 13px 15px,transparent 15px 19px,#26362e 19px 20px,transparent 20px 21px,#26362e 21px 24px,transparent 24px 27px,#26362e 27px 28px,transparent 28px 30px);height:30px;margin:26px 8px 5px}
+.digits{font-size:11px;letter-spacing:.25em}
+.block{border-top:1px solid var(--line);padding:54px 0 61px}
+.block .kicker{margin-bottom:20px}
+.intro{max-width:740px;font-size:18px;color:var(--sub);margin-top:18px}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:32px 0 13px}
+.tools label{display:flex;align-items:center;gap:16px}
+select{appearance:none;padding:12px 46px 12px 15px;border:1px solid #919c90;border-radius:4px;background:#fffdf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath stroke='%23133e36' d='M2 5l6 6 6-6' fill='none' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 15px center /14px;font-weight:600;font-size:16px}
+.csv{color:var(--teal);font-size:14px;font-weight:600}
+.panel{padding:30px 32px 25px;background:#fffef9;border:1px solid var(--line);border-radius:5px}
+#caption{max-width:850px;min-height:54px;text-wrap:pretty}
+.plots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:21px 0;gap:6%}
+.plotHead{border-top:1px solid var(--line);padding:17px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.plotHead strong{font:normal 33px/1 var(--serif)}
+.axis,.bar{display:grid;gap:12px;grid-template-columns:62px minmax(0,1fr) 85px;align-items:center}
+.axis{color:var(--sub);letter-spacing:.04em;font-size:11px;margin:11px 0}
+.axis span:nth-child(2){display:flex;justify-content:space-between}
+.axis span:last-child{text-align:right}
+.bar{font:15px/1.25 var(--mono);width:100%;padding:11px 0;border-bottom:1px solid #ecece4}
+.bar b{text-align:right}
+.better{color:var(--teal)}
+.worse{color:var(--red)}
+.track{position:relative;height:9px;background:#f4f3ec}
+.track:before{content:"";position:absolute;top:-11px;height:31px;left:var(--zero);width:1px;background:#90998c}
+.track i{position:absolute;height:100%;background:currentColor;min-width:1px}
+.axis i{font-style:normal;text-transform:none;font-weight:400}
+.stats{font-size:15px;padding:17px 0 6px}
+.stats strong{font:700 16px var(--mono)}
+.interval,.note{font-size:14px;color:var(--sub);line-height:1.5}
+.interval{font:13px/1.5 var(--mono);margin-top:4px}
+.legend{display:flex;align-items:center;gap:25px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:17px;font-size:14px}
+.legend>span{display:flex;align-items:center;gap:7px}
+.legend>span:before{display:block;content:"";height:9px;width:9px;background:currentColor}
+details{margin-top:16px;font-size:15px}
+summary{cursor:pointer;color:var(--teal);font-weight:600}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font:14px/1.5 var(--mono);white-space:nowrap;margin-top:14px}
+td,th{padding:7px;text-align:right;border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+.note{margin-top:16px;max-width:925px}
+.finding{display:grid;grid-template-columns:1fr 1.65fr;gap:8%;color:var(--paper);padding:50px;background:var(--green);border-radius:4px;margin-bottom:58px;align-items:center}
+.finding .kicker{color:#c6dab5;margin-bottom:18px}
+.finding h2{font-size:clamp(32px,3.25vw,48px)}
+.finding p{color:#edf1e8;font-size:18px}
+.finding button{color:#efdbb2;text-decoration:underline;text-underline-offset:5px;text-align:left;margin-top:18px;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-top:34px}
+.steps article{border-top:1px solid var(--line);padding-top:20px}
+.tag{color:var(--red);margin-bottom:10px}
+.steps p{font-size:16px;color:var(--sub);margin-top:15px}
+details.method{padding:17px 0;border-top:1px solid var(--line);margin:30px 0 0}
+.method p{max-width:850px;margin-top:12px}
+footer{padding:26px 0 44px;border-top:1px solid var(--line);display:flex;gap:10%;justify-content:space-between;align-items:flex-start;font-size:14px;color:var(--sub)}
+footer p{max-width:790px}
+footer p:last-child{white-space:nowrap}
+@media(max-width:980px){
+.wrap{padding:0 32px}
+.hero{gap:4%;grid-template-columns:1.17fr 1fr}
+h1{font-size:5.1vw}
+.art{height:425px}
+.ticket{transform:rotate(-6deg) scale(.84)}
+.actions{gap:18px;font-size:14px}
+.primary{padding:12px 15px;gap:12px}
+.plots{gap:4%}
+.panel{padding:24px}
+.axis,.bar{gap:6px;grid-template-columns:52px minmax(0,1fr) 76px}
+.finding{padding:35px;gap:5%}
+nav{gap:16px}
+}
+@media(max-width:800px){
+nav{display:none}
+header{height:67px}
+.wrap{max-width:660px;padding:0 24px}
+.hero{grid-template-columns:1fr;gap:32px;padding:40px 0}
+h1{font-size:clamp(44px,9vw,66px);margin:22px 0 18px}
+.actions{margin-top:25px}
+.plots,.steps,.finding{grid-template-columns:1fr;gap:28px}
+.tools label{flex:1}
+.panel{padding:23px}
+.art{height:400px}
+.ticket{transform:rotate(-6deg) scale(.795)}
+.block{padding:39px 0}
+.finding{margin-bottom:40px}
+footer{flex-direction:column;gap:20px}
+}
+@media(max-width:520px){
+.wrap{padding:0 18px}
+header{gap:7px}
+.logo{font-size:16px;width:30px;height:30px}
+.brand{font-size:18px;gap:8px}
+.langs{padding-left:5px}
+.langs button{padding:8px 6px}
+.hero{padding:32px 0 35px;gap:29px}
+h1{font-size:clamp(34px,10.45vw,54px)}
+.kicker{font-size:11px}
+.lead,.intro,.finding p{font-size:16px}
+.actions{flex-wrap:wrap;gap:17px}
+.primary{gap:10px}
+.art{height:352px}
+.ticket{transform:rotate(-6deg) scale(.696)}
+.tools label{flex-direction:column;align-items:flex-start;gap:7px;min-width:100%}
+select{width:100%;font-size:15px}
+.panel{padding:19px 14px}
+#caption{font-size:16px}
+.legend{gap:10px 19px;font-size:13px}
+.small{font-size:11px}
+.interval{font-size:12px}
+.finding{padding:27px 22px;gap:17px}
+.axis,.bar{grid-template-columns:49px minmax(0,1fr) 69px;gap:5px}
+.bar{font-size:14px}
+.stats,.stats strong{font-size:14px}
+h2{font-size:36px}
+}
+@media(max-width:360px){.logo{display:none}.actions{font-size:13px;gap:10px}.art{height:320px}.ticket{transform:rotate(-6deg) scale(.645)}.primary{padding:12px}.axis i{font-size:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{background:white}.actions,.langs,nav,.csv,.finding button{display:none}.wrap{max-width:none;padding:0}*{print-color-adjust:exact}.hero{grid-template-columns:1.2fr 1fr}.block,.finding,.plot{break-inside:avoid}.panel{padding:16px}}
+</style>
+</head>
+<body id="top">
+<div class="wrap">
+<header>
+  <a class="brand" href="#top"><span class="logo" aria-hidden="true">VG</span><span lang="ru">Владимир Гаранин</span><span lang="en">Vladimir Garanin</span></a>
+  <nav><a href="#results"><span lang="ru">Результаты</span><span lang="en">Results</span></a><a href="#method"><span lang="ru">Метод</span><span lang="en">Method</span></a><a href="https://github.com/Mahan1341/retail-spend-forecast">GitHub ↗</a></nav>
+  <div class="langs" role="group" aria-label="Язык / Language"><button id="ru" aria-pressed="true" aria-label="Русский">RU</button><button id="en" aria-pressed="false" aria-label="English">EN</button></div>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <div class="kicker">Applied ML &nbsp;/&nbsp; UCI Online Retail</div>
+    <h1><span lang="ru">Сколько потратит<br>покупатель<em>за 30 дней?</em></span><span lang="en">How much will<br>a customer spend<em>in 30 days?</em></span></h1>
+    <p class="lead"><span lang="ru">Два покупателя тратят одинаково. Один берёт одни и те же товары, другой каждый раз выбирает новые. Можно ли по составу корзины точнее предсказать расходы?</span><span lang="en">Two customers spend the same amount. One comes back for the same items, the other tries something new each time. Does that difference help predict how much they’ll spend?</span></p>
+    <div class="actions">
+      <a class="primary" href="#results"><span lang="ru">Сравнить модели</span><span lang="en">Compare models</span> <span class="arrow" aria-hidden="true">↓</span></a>
+      <a class="source" href="https://github.com/Mahan1341/retail-spend-forecast"><span lang="ru">Код на GitHub</span><span lang="en">Code on GitHub</span> ↗</a>
+    </div>
+  </div>
+  <figure class="art">
+    <div class="plus" aria-hidden="true"><span>+<span>+</span></span><span>+<span>+</span></span></div>
+    <div class="ticket" aria-hidden="true">
+      <div class="slip">
+        <svg class="basket" viewBox="0 0 52 40" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18h42l-4.5 17h-33ZM2 13h48v5H2zM13 13 22 2m17 11L30 2M17 23l1 7m8-7v7m9-7-1 7"/></svg>
+        <div class="shop">ONLINE RETAIL</div>
+        <div class="serial"><span lang="ru">ПРОГНОЗ НА 30 ДНЕЙ</span><span lang="en">30-DAY FORECAST</span></div>
+        <div class="dashed"></div>
+        <div class="row"><span><span lang="ru">МОДЕЛЬ</span><span lang="en">MODEL</span></span><strong>CatBoost + SKU</strong></div>
+        <div class="row" style="margin-top:5px"><span><span lang="ru">МЕТРИКА</span><span lang="en">METRIC</span></span><strong>RMSLE</strong></div>
+        <div class="dashed"></div>
+        <div class="row year"><b>2011</b><div class="marks"><i>✓</i><i>✓</i><i>✓</i><i>✓</i><i>✓</i></div></div>
+        <div class="row year"><b>2010</b><div class="marks"><i>✓</i><i>✓</i><i>✓</i><i class="miss">×</i><i>✓</i></div></div>
+        <div class="dashed"></div>
+        <div class="total"><span lang="ru">Периоды с меньшей ошибкой</span><span lang="en">Periods with lower error</span></div>
+        <div class="barcode"></div>
+        <div class="digits">2011 &nbsp; 030 &nbsp; 2010</div>
+      </div>
+      <div class="stamp">9 / 10</div>
+    </div>
+    <figcaption style="position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden"><span lang="ru">Модель с товарными признаками обошла базовую в пяти периодах 2011 года и четырёх периодах 2010 года.</span><span lang="en">Product features beat the baseline in five periods in 2011 and four in 2010.</span></figcaption>
+  </figure>
+</section>
+<section class="block" id="results">
+  <div class="kicker">01 &nbsp; / &nbsp; <span lang="ru">Результаты</span><span lang="en">Results</span></div>
+  <h2><span lang="ru">Насколько снизилась ошибка</span><span lang="en">What the items in a basket tell us</span></h2>
+  <p class="intro"><span lang="ru">В 9 из 10 периодов модель с товарными признаками точнее предсказала расходы. Средняя ошибка RMSLE снизилась на 0,22% в 2011 году и на 0,29% в 2010-м.</span><span lang="en">Adding product history lowered the forecast error in 9 of 10 periods. The gains were small. Mean RMSLE fell by 0.22% in 2011 and by 0.29% in 2010.</span></p>
+  <div class="tools">
+    <label for="model"><span class="small"><span lang="ru">Сравнить с базовой моделью</span><span lang="en">Compare with baseline</span></span><select id="model" aria-controls="comparison"></select></label>
+    <a class="csv" download="rolling_metrics.csv" id="csv"><span lang="ru">Все результаты в CSV</span><span lang="en">All results as CSV</span> ↓</a>
+  </div>
+  <div class="panel" id="comparison">
+    <p id="caption" aria-live="polite"></p>
+    <div class="plots" id="plots"></div>
+    <div class="legend">
+      <span class="better"><span lang="ru">Ошибка ниже</span><span lang="en">Lower error</span></span>
+      <span class="worse"><span lang="ru">Ошибка выше</span><span lang="en">Higher error</span></span>
+      <span style="color:var(--sub)"><span lang="ru">Ноль соответствует базовой модели</span><span lang="en">Zero marks the baseline</span></span>
+    </div>
+    <details><summary><span lang="ru">Число покупателей и ошибки по датам</span><span lang="en">Customer counts and errors by date</span></summary>
+      <div class="scroll"><table><thead><tr><th><span lang="ru">Начало</span><span lang="en">Start</span></th><th><span lang="ru">Покупатели</span><span lang="en">Customers</span></th><th><span lang="ru">База</span><span lang="en">Baseline</span></th><th><span lang="ru">Модель</span><span lang="en">Model</span></th><th>Δ RMSLE</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </details>
+  </div>
+  <noscript><span lang="ru">Включите JavaScript для сравнения моделей.</span><span lang="en">Enable JavaScript to compare models.</span></noscript>
+  <p class="note"><span lang="ru">Каждая строка охватывает 30 дней с указанной даты. Чтобы получить Δ RMSLE, из ошибки выбранной модели вычитаем ошибку базовой. 95%-й интервал для средней разницы за год рассчитан по 2 000 парных бутстрэп-выборок. В каждой выборке все наблюдения одного покупателя остаются вместе. Даты фиксированы.</span><span lang="en">Each row covers 30 days starting on the given date. Δ RMSLE is the selected model’s error minus the baseline error. The 95% intervals for each year use 2,000 paired bootstrap samples. All records of each sampled customer stay together. The dates are fixed.</span></p>
+</section>
+<aside class="finding">
+  <div><div class="kicker">02 &nbsp; / &nbsp; <span lang="ru">Проверка гипотезы</span><span lang="en">Sanity check</span></div>
+    <h2><span lang="ru">А если поменять корзины местами?</span><span lang="en">What if we swap baskets?</span></h2></div>
+  <div>
+    <p><span lang="ru">Покупателей сгруппировали по числу заказов и давности последней покупки. Когда внутри групп перемешали товарные признаки, преимущество исчезло. В 2011 году средняя RMSLE выросла с 2,38830 до 2,39560 при базовом значении 2,39358. В 2010 году результат повторился.</span><span lang="en">Customers were grouped by order count and time since their last purchase. Shuffling product profiles within those groups erased the gain. In 2011, mean RMSLE rose from 2.38830 to 2.39560, above the 2.39358 baseline. The same pattern held in 2010.</span></p>
+    <button id="swap"><span lang="ru">Посмотреть результат перестановки</span><span lang="en">See the shuffled results</span> ↑</button>
+  </div>
+</aside>
+<section class="block" id="method">
+  <div class="kicker">03 &nbsp; / &nbsp; <span lang="ru">Метод</span><span lang="en">Method</span></div>
+  <h2><span lang="ru">Как устроен прогноз</span><span lang="en">How the forecast works</span></h2>
+  <p class="intro"><span lang="ru">В зависимости от периода новый заказ делали лишь 23–34% прежних клиентов. Поэтому одна модель CatBoost оценивает вероятность покупки, а другая прогнозирует сумму в логарифмической шкале при условии, что заказ будет.</span><span lang="en">Only 23–34% of existing customers placed an order in a given 30-day period. A CatBoost classifier estimates the probability of a purchase. A second model estimates log spending conditional on a purchase.</span></p>
+  <div class="steps">
+    <article>
+      <div class="tag">A &nbsp; / &nbsp; SKU</div>
+      <h3><span lang="ru">Повторные покупки</span><span lang="en">Repeat purchases</span></h3>
+      <p><span lang="ru">Как часто другие покупатели снова берут тот же товар в течение 7, 14, 30 или 60 дней? Эти частоты вместе с историей корзины помогают оценить вероятность нового заказа. Модель суммы остаётся прежней.</span><span lang="en">How often do other shoppers buy the same item again within 7, 14, 30 or 60 days? These rates and the shopper’s basket history feed the probability model. The spending model stays the same.</span></p>
+    </article>
+    <article>
+      <div class="tag">B &nbsp; / &nbsp; Hazard</div>
+      <h3><span lang="ru">День следующего заказа</span><span lang="en">Time to next order</span></h3>
+      <p><span lang="ru">Второй подход оценивает шанс заказа на каждый день, пока покупатель не вернулся. Он дал меньшую ошибку лишь в 4 из 10 периодов. Для прогноза расходов за месяц такая детализация не окупилась.</span><span lang="en">A daily model estimates the chance of a purchase each day until the first order. It beat the baseline in just 4 of 10 periods. Daily timing added little to the monthly spend forecast.</span></p>
+    </article>
+    <article>
+      <div class="tag">C &nbsp; / &nbsp; Monte Carlo</div>
+      <h3><span lang="ru">Когда закончится запас</span><span lang="en">Running out of stock</span></h3>
+      <p><span lang="ru">У магазина нет данных об остатках у клиента. Модель проверяет 384 сценария расхода запасов на покупателя. После калибровки она тоже выиграла в 9 периодах. Устойчивого преимущества перед более простой моделью SKU у неё нет.</span><span lang="en">The retailer cannot see customers’ remaining supplies. A simulation samples 384 scenarios per shopper. After calibration, it also won 9 periods but trailed the SKU model on average in 2010. The simpler SKU model is the practical choice here.</span></p>
+    </article>
+  </div>
+  <details class="method">
+    <summary><span lang="ru">Данные, формула и проверка на прошлых периодах</span><span lang="en">Data, formula and evaluation protocol</span></summary>
+    <p><span lang="ru">Цель прогноза — сумма покупок в фунтах за следующие 30 дней. Строки отмен и возвратов исключены. Если заказов нет, сумма равна нулю. У каждого покупателя до начала периода есть хотя бы один заказ.</span><span lang="en">The target is gross spend in GBP over the next 30 days. Cancellations and returns are excluded. Customers with no orders in the period spend zero. Each customer has at least one previous purchase.</span></p>
+    <p><span lang="ru">Базовая модель использует давность, частоту и суммы заказов, размеры корзин и динамику трат. Прогноз равен exp(p × m) − 1, где p — вероятность покупки, m — оценка среднего ln(1 + сумма) при покупке. Такая шкала соответствует RMSLE. Складывать прогнозы для оценки выручки магазина некорректно.</span><span lang="en">The baseline uses recency, frequency, spend, basket sizes and spending trends. The forecast is exp(p × m) − 1, where p is purchase probability and m estimates the conditional mean of ln(1 + spend) for buyers. This scale matches RMSLE. Summing these forecasts would give a biased estimate of store revenue.</span></p>
+    <p><span lang="ru">В каждом году первые пять периодов нужны для обучения, следующие пять — для проверки. Перед каждым прогнозом в обучение попадают только полностью завершённые периоды. При расчёте частот повторной покупки товара исключены сам покупатель и наблюдения с неполным сроком.</span><span lang="en">In each year, the first five periods train the models and the next five evaluate them. Training expands only after a whole target period ends. Product repeat rates exclude the customer being scored and histories too short for the specified horizon.</span></p>
+    <p><span lang="ru">Для разработки использовались данные с декабря 2010 года по 8 декабря 2011 года. Затем тот же код проверили на данных с декабря 2009 года по ноябрь 2010 года. Это один магазин, и часть клиентов могла вернуться в следующем году. Результат не показывает, как модель сработает в другом магазине.</span><span lang="en">Development used December 2010 through 8 December 2011. The same modelling code then ran on December 2009 through November 2010. Both samples come from the same retailer and some customers may appear in both. Transfer to another retailer remains untested.</span></p>
+  </details>
+</section>
+</main>
+<footer>
+  <p><span lang="ru">Данные</span><span lang="en">Data</span> © Daqing Chen, UCI Machine Learning Repository.
+    <a href="https://doi.org/10.24432/C5BW33">Online Retail</a> (2015),
+    <a href="https://doi.org/10.24432/C5CG6D">Online Retail II</a> (2012) ·
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+    <span lang="ru">Для анализа отобраны и агрегированы покупки с известным покупателем.</span><span lang="en">Transactions were filtered to identified purchases and aggregated for analysis.</span></p>
+  <p><a href="#top"><span lang="ru">Наверх</span><span lang="en">Back to top</span> ↑</a> &nbsp; · &nbsp; <a href="https://github.com/Mahan1341/retail-spend-forecast">GitHub ↗</a></p>
+</footer>
+</div>
+<script>
+"use strict";
+const metrics = {"2010":{"counts":[2997,3170,3324,3578,3941],"metrics":{"2010-07-04":{"base":{"rmsle":2.301251225461103,"brier":0.15233991392809526,"rate":0.31061021950589923,"actual_rate":0.24290957624290957},"sku":{"rmsle":2.290846126776687,"brier":0.15096497156861444,"rate":0.30234102420385284,"actual_rate":0.24290957624290957},"no_qty":{"rmsle":2.2862548556741906,"brier":0.15030506896180695,"rate":0.30089158107098163,"actual_rate":0.24290957624290957},"shuffled":{"rmsle":2.293344511387254,"brier":0.1513450303274686,"rate":0.2968492024319215,"actual_rate":0.24290957624290957},"breadth":{"rmsle":2.302777491201299,"brier":0.15267331945586898,"rate":0.3180046942301338,"actual_rate":0.24290957624290957},"hazard":{"rmsle":2.2943856123836865,"brier":0.15146978329819713,"rate":0.3136317273545191,"actual_rate":0.24290957624290957},"calendar":{"rmsle":2.2942241542495907,"brier":0.15139740083448797,"rate":0.3157320974865932,"actual_rate":0.24290957624290957},"stock":{"rmsle":2.2868081219535985,"brier":0.15032872720373372,"rate":0.30193411157526023,"actual_rate":0.24290957624290957},"stock_raw":{"rmsle":2.6949074420059125,"brier":0.2018043125059162,"rate":0.3965861715195548,"actual_rate":0.24290957624290957},"stock_prob":{"rmsle":2.286426382409527,"brier":0.15032872720373372,"rate":0.30193411157526023,"actual_rate":0.24290957624290957},"stock_flat":{"rmsle":2.2905778876846323,"brier":0.15079412821166788,"rate":0.3023493389074566,"actual_rate":0.24290957624290957},"stock_perm":{"rmsle":2.2892077664626007,"brier":0.15066638430579615,"rate":0.3019541854420397,"actual_rate":0.24290957624290957}},"2010-08-03":{"base":{"rmsle":2.2441225607456277,"brier":0.14559492566826535,"rate":0.28263477889472927,"actual_rate":0.2305993690851735},"sku":{"rmsle":2.2321337292728938,"brier":0.14420260245772348,"rate":0.26530490672334966,"actual_rate":0.2305993690851735},"no_qty":{"rmsle":2.2295626199103116,"brier":0.14384088369652212,"rate":0.2649154495156237,"actual_rate":0.2305993690851735},"shuffled":{"rmsle":2.2375524471141515,"brier":0.14478475481295777,"rate":0.2631282403344733,"actual_rate":0.2305993690851735},"breadth":{"rmsle":2.243982814861254,"brier":0.14560871986522123,"rate":0.2865787053812045,"actual_rate":0.2305993690851735},"hazard":{"rmsle":2.2503600471616316,"brier":0.14651262961941255,"rate":0.29090014231858435,"actual_rate":0.2305993690851735},"calendar":{"rmsle":2.244519760130957,"brier":0.14586737213078954,"rate":0.28423752826981163,"actual_rate":0.2305993690851735},"stock":{"rmsle":2.238793856225162,"brier":0.14472818541444968,"rate":0.26587888846258545,"actual_rate":0.2305993690851735},"stock_raw":{"rmsle":2.668016808476825,"brier":0.1989570376785616,"rate":0.37583450075966185,"actual_rate":0.2305993690851735},"stock_prob":{"rmsle":2.2365055929750053,"brier":0.14472818541444968,"rate":0.26587888846258545,"actual_rate":0.2305993690851735},"stock_flat":{"rmsle":2.2337649135761266,"brier":0.14407905425452758,"rate":0.2656270893740512,"actual_rate":0.2305993690851735},"stock_perm":{"rmsle":2.235030837499731,"brier":0.144258438692427,"rate":0.2675161285076393,"actual_rate":0.2305993690851735}},"2010-09-02":{"base":{"rmsle":2.4369641011020144,"brier":0.16556548309064972,"rate":0.25869914499606766,"actual_rate":0.2740673886883273},"sku":{"rmsle":2.43387584398219,"brier":0.1650196056987731,"rate":0.24474087611442352,"actual_rate":0.2740673886883273},"no_qty":{"rmsle":2.4389244187125647,"brier":0.1655172784936397,"rate":0.24374840353612037,"actual_rate":0.2740673886883273},"shuffled":{"rmsle":2.4384711192053077,"brier":0.1659884335974929,"rate":0.23978019341259593,"actual_rate":0.2740673886883273},"breadth":{"rmsle":2.4348124404337477,"brier":0.16517303542037576,"rate":0.26102445101099697,"actual_rate":0.2740673886883273},"hazard":{"rmsle":2.4375648507740357,"brier":0.16555837357256,"rate":0.2628769248577324,"actual_rate":0.2740673886883273},"calendar":{"rmsle":2.4350786636168267,"brier":0.165380878751889,"rate":0.26259704228275177,"actual_rate":0.2740673886883273},"stock":{"rmsle":2.4355986036717483,"brier":0.16531748289350318,"rate":0.24466131621422585,"actual_rate":0.2740673886883273},"stock_raw":{"rmsle":2.7297278007974377,"brier":0.20313232953395427,"rate":0.35678883707206205,"actual_rate":0.2740673886883273},"stock_prob":{"rmsle":2.436567327348399,"brier":0.16531748289350318,"rate":0.24466131621422585,"actual_rate":0.2740673886883273},"stock_flat":{"rmsle":2.4401326655326243,"brier":0.16568838737022967,"rate":0.2437639404998081,"actual_rate":0.2740673886883273},"stock_perm":{"rmsle":2.4415354263562823,"brier":0.16610787440267427,"rate":0.24421766353696736,"actual_rate":0.2740673886883273}},"2010-10-02":{"base":{"rmsle":2.5940470889685825,"brier":0.18541141574592102,"rate":0.26476838436329814,"actual_rate":0.3068753493571828},"sku":{"rmsle":2.5946266665969206,"brier":0.18553266154980266,"rate":0.25609709229074207,"actual_rate":0.3068753493571828},"no_qty":{"rmsle":2.595082161625756,"brier":0.18553421176166665,"rate":0.2561959907667247,"actual_rate":0.3068753493571828},"shuffled":{"rmsle":2.603554248017304,"brier":0.18665841863358287,"rate":0.25591378938154696,"actual_rate":0.3068753493571828},"breadth":{"rmsle":2.59549103695427,"brier":0.18561049849172992,"rate":0.26743101576964007,"actual_rate":0.3068753493571828},"hazard":{"rmsle":2.6021986456170283,"brier":0.18636771820006293,"rate":0.2582704163286262,"actual_rate":0.3068753493571828},"calendar":{"rmsle":2.6007884649901394,"brier":0.18610232129118764,"rate":0.2545713804917955,"actual_rate":0.3068753493571828},"stock":{"rmsle":2.5952234719121035,"brier":0.18527381311660845,"rate":0.25624684173509005,"actual_rate":0.3068753493571828},"stock_raw":{"rmsle":2.8750448828366144,"brier":0.22305543882651188,"rate":0.3632351024864917,"actual_rate":0.3068753493571828},"stock_prob":{"rmsle":2.5937489062182477,"brier":0.18527381311660845,"rate":0.25624684173509005,"actual_rate":0.3068753493571828},"stock_flat":{"rmsle":2.5936164578459593,"brier":0.18498043405425496,"rate":0.26022108275342715,"actual_rate":0.3068753493571828},"stock_perm":{"rmsle":2.597358174788817,"brier":0.18555905818988064,"rate":0.2557311755979267,"actual_rate":0.3068753493571828}},"2010-11-01":{"base":{"rmsle":2.5761190144044255,"brier":0.18438870812888014,"rate":0.2948654511849616,"actual_rate":0.32529814767825427},"sku":{"rmsle":2.565271204361272,"brier":0.1830061633760692,"rate":0.30789328017576445,"actual_rate":0.32529814767825427},"no_qty":{"rmsle":2.5667974871424084,"brier":0.1832002326695994,"rate":0.3080578456677239,"actual_rate":0.32529814767825427},"shuffled":{"rmsle":2.5820378508046957,"brier":0.18513273210267206,"rate":0.29631861162102696,"actual_rate":0.32529814767825427},"breadth":{"rmsle":2.572767866709633,"brier":0.18388032834395443,"rate":0.2998345895597771,"actual_rate":0.32529814767825427},"hazard":{"rmsle":2.5754990328002036,"brier":0.1847849416943596,"rate":0.2921876345704426,"actual_rate":0.32529814767825427},"calendar":{"rmsle":2.575965290867193,"brier":0.18460644080614613,"rate":0.29523301983312666,"actual_rate":0.32529814767825427},"stock":{"rmsle":2.5666124603396496,"brier":0.18326746618875744,"rate":0.3048878833193929,"actual_rate":0.32529814767825427},"stock_raw":{"rmsle":2.7769865621128966,"brier":0.2105917131164956,"rate":0.381737703685352,"actual_rate":0.32529814767825427},"stock_prob":{"rmsle":2.5676846526589356,"brier":0.18326746618875744,"rate":0.3048878833193929,"actual_rate":0.32529814767825427},"stock_flat":{"rmsle":2.562186148450849,"brier":0.18264298429266654,"rate":0.3072215926598594,"actual_rate":0.32529814767825427},"stock_perm":{"rmsle":2.56693849844626,"brier":0.18319009464758534,"rate":0.30707123419344257,"actual_rate":0.32529814767825427}}},"averages":{"base":{"mean":2.430500798136351,"delta":0,"wins":0,"low":0,"high":0,"passed":false,"brier":0.1666600893123623,"segments":{"single":1.9950517866588307,"many":2.673357505867882,"lapsed":2.1234660628641344,"active":2.5922759691094006}},"sku":{"mean":2.4233507141979924,"delta":-0.007150083938357898,"wins":4,"low":-0.01184135863195257,"high":-0.002663863410136705,"passed":true,"brier":0.16574520093019657,"segments":{"single":1.9901191134054195,"many":2.664985019729447,"lapsed":2.1234459417680993,"active":2.582124339572526}},"no_qty":{"mean":2.4233243086130463,"delta":-0.0071764895233043195,"wins":3,"low":-0.011510943813147134,"high":-0.0027075211878138015,"passed":false,"brier":0.16567953511664696,"segments":{"single":1.9915891263009329,"many":2.664253477679135,"lapsed":2.1215911251251933,"active":2.582810700379972}},"shuffled":{"mean":2.4309920353057426,"delta":0.0004912371693920114,"wins":2,"low":-0.003009850729149932,"high":0.003784701916142674,"passed":false,"brier":0.16678187389483484,"segments":{"single":1.99175522212375,"many":2.6756858337841702,"lapsed":2.123840480566252,"active":2.5929344004534935}},"breadth":{"mean":2.4299663300320407,"delta":-0.0005344681043098376,"wins":3,"low":-0.002833666180684291,"high":0.0016854776782429743,"passed":false,"brier":0.16658918031543007,"segments":{"single":1.9956250131677138,"many":2.672285353742162,"lapsed":2.123096492327715,"active":2.591901104707117}},"hazard":{"mean":2.4320016377473173,"delta":0.0015008396109665867,"wins":2,"low":-0.003568960909895147,"high":0.006373389244610871,"passed":false,"brier":0.16693868927691846,"segments":{"single":1.9945441634016212,"many":2.675708049657964,"lapsed":2.1270292060318234,"active":2.593166526508654}},"calendar":{"mean":2.430115266770941,"delta":-0.0003855313654091752,"wins":3,"low":-0.004878945785439848,"high":0.004150609458880571,"passed":false,"brier":0.16667088276290007,"segments":{"single":1.9935891051531343,"many":2.6733181699798108,"lapsed":2.122965163587502,"active":2.5921506622309405}},"stock":{"mean":2.4246073028204522,"delta":-0.005893495315898179,"wins":4,"low":-0.011427477183386558,"high":-0.0005218087946150699,"passed":true,"brier":0.16578313496341052,"segments":{"single":1.9907357864471584,"many":2.666490707685176,"lapsed":2.1201775249697463,"active":2.585597347065075}},"stock_raw":{"mean":2.748936699245937,"delta":0.3184359011095867,"wins":0,"low":0.29384518069949767,"high":0.3413955113940379,"passed":false,"brier":0.2075081663322879,"segments":{"single":2.1791742849922704,"many":3.0598879380663675,"lapsed":2.1576024396906726,"active":3.0413867589174894}},"stock_prob":{"mean":2.424186572322023,"delta":-0.006314225814327656,"wins":5,"low":-0.011455713826503677,"high":-0.0012906083148784499,"passed":true,"brier":0.16578313496341052,"segments":{"single":1.989906706306543,"many":2.666258731136618,"lapsed":2.1197488825032487,"active":2.585112713086271}},"stock_flat":{"mean":2.4240556146180383,"delta":-0.00644518351831227,"wins":4,"low":-0.011829476483206203,"high":-0.001273570498408607,"passed":true,"brier":0.16563699763666934,"segments":{"single":1.9914450490759443,"many":2.665414403508289,"lapsed":2.121394227008955,"active":2.584217970344379}},"stock_perm":{"mean":2.426014140710738,"delta":-0.0044866574256123394,"wins":3,"low":-0.009822256768477389,"high":0.0007730348908099972,"passed":false,"brier":0.16595637004767266,"segments":{"single":1.9917287701468023,"many":2.66815237609245,"lapsed":2.121344347805197,"active":2.587144202739673}}}},"2011":{"counts":[3019,3211,3370,3721,4067],"metrics":{"2011-07-12":{"base":{"rmsle":2.265681399774068,"brier":0.14927592984992724,"rate":0.27994411359735083,"actual_rate":0.25107651540245113},"sku":{"rmsle":2.2578581852704764,"brier":0.14864707506310806,"rate":0.27016087133691735,"actual_rate":0.25107651540245113},"no_qty":{"rmsle":2.253240326588789,"brier":0.14801160425045923,"rate":0.2714583589188726,"actual_rate":0.25107651540245113},"shuffled":{"rmsle":2.2643586962746003,"brier":0.14919298345391657,"rate":0.2712648715783698,"actual_rate":0.25107651540245113},"breadth":{"rmsle":2.2643987623673922,"brier":0.14929476420917756,"rate":0.28375877948883527,"actual_rate":0.25107651540245113},"hazard":{"rmsle":2.2606688405000046,"brier":0.14926054865799454,"rate":0.29149277464612827,"actual_rate":0.25107651540245113},"calendar":{"rmsle":2.265214793067617,"brier":0.14957725403979388,"rate":0.2929549586226195,"actual_rate":0.25107651540245113},"stock":{"rmsle":2.257599263637077,"brier":0.1485515590412217,"rate":0.27009600860292293,"actual_rate":0.25107651540245113},"stock_raw":{"rmsle":2.618442753916796,"brier":0.1939074440617176,"rate":0.3668498774092919,"actual_rate":0.25107651540245113},"stock_prob":{"rmsle":2.2575683671004465,"brier":0.1485515590412217,"rate":0.27009600860292293,"actual_rate":0.25107651540245113},"stock_flat":{"rmsle":2.258084638677443,"brier":0.14858356346108853,"rate":0.2749670738907694,"actual_rate":0.25107651540245113},"stock_perm":{"rmsle":2.2525506576489054,"brier":0.14788215464329538,"rate":0.2760115720451424,"actual_rate":0.25107651540245113}},"2011-08-11":{"base":{"rmsle":2.249631307055666,"brier":0.1464643844251261,"rate":0.27039372287571756,"actual_rate":0.242914979757085},"sku":{"rmsle":2.241230454669602,"brier":0.14543416193472677,"rate":0.25633616479982724,"actual_rate":0.242914979757085},"no_qty":{"rmsle":2.240463664476375,"brier":0.14525778359485578,"rate":0.25691744971164215,"actual_rate":0.242914979757085},"shuffled":{"rmsle":2.242798154855329,"brier":0.14565653311650092,"rate":0.25971161392386594,"actual_rate":0.242914979757085},"breadth":{"rmsle":2.2501052826998524,"brier":0.14645527892972493,"rate":0.27316583434156716,"actual_rate":0.242914979757085},"hazard":{"rmsle":2.249697088136406,"brier":0.14641791733174778,"rate":0.2748688888322828,"actual_rate":0.242914979757085},"calendar":{"rmsle":2.246622772314687,"brier":0.14612240464000445,"rate":0.2731170108539202,"actual_rate":0.242914979757085},"stock":{"rmsle":2.2476121035964747,"brier":0.1459296988405905,"rate":0.2593262361718007,"actual_rate":0.242914979757085},"stock_raw":{"rmsle":2.6105692077099723,"brier":0.19080683893910816,"rate":0.35752805573709184,"actual_rate":0.242914979757085},"stock_prob":{"rmsle":2.2451300762190103,"brier":0.1459296988405905,"rate":0.2593262361718007,"actual_rate":0.242914979757085},"stock_flat":{"rmsle":2.244542680414113,"brier":0.14561825903733172,"rate":0.25866505556912683,"actual_rate":0.242914979757085},"stock_perm":{"rmsle":2.245123263941477,"brier":0.14577789312155293,"rate":0.2584568007067736,"actual_rate":0.242914979757085}},"2011-09-10":{"base":{"rmsle":2.4497663851670537,"brier":0.16589368486942946,"rate":0.2643106953383712,"actual_rate":0.2798219584569733},"sku":{"rmsle":2.446239648449359,"brier":0.1657527631875826,"rate":0.2520675265777724,"actual_rate":0.2798219584569733},"no_qty":{"rmsle":2.446693347848264,"brier":0.1657090383796694,"rate":0.24897500552692975,"actual_rate":0.2798219584569733},"shuffled":{"rmsle":2.4621933804906035,"brier":0.16734352140225695,"rate":0.25053025143864716,"actual_rate":0.2798219584569733},"breadth":{"rmsle":2.4505206738398697,"brier":0.16609714541814707,"rate":0.2638909783156707,"actual_rate":0.2798219584569733},"hazard":{"rmsle":2.447773233366387,"brier":0.16580762981843367,"rate":0.2583987570398842,"actual_rate":0.2798219584569733},"calendar":{"rmsle":2.443716891185967,"brier":0.16533191429674254,"rate":0.2510011907986614,"actual_rate":0.2798219584569733},"stock":{"rmsle":2.4418909844037757,"brier":0.1650887368472157,"rate":0.2506309823874705,"actual_rate":0.2798219584569733},"stock_raw":{"rmsle":2.750194413968843,"brier":0.20513590656603756,"rate":0.34936467482166944,"actual_rate":0.2798219584569733},"stock_prob":{"rmsle":2.4416303553347682,"brier":0.1650887368472157,"rate":0.2506309823874705,"actual_rate":0.2798219584569733},"stock_flat":{"rmsle":2.4418902403239873,"brier":0.16519754277908655,"rate":0.24986035828971928,"actual_rate":0.2798219584569733},"stock_perm":{"rmsle":2.445365616750576,"brier":0.1655435474154864,"rate":0.2489251484690788,"actual_rate":0.2798219584569733}},"2011-10-10":{"base":{"rmsle":2.4676694444774547,"brier":0.17192214216221746,"rate":0.27122564540146643,"actual_rate":0.29508196721311475},"sku":{"rmsle":2.464124049156745,"brier":0.17157815178918395,"rate":0.26613496002539483,"actual_rate":0.29508196721311475},"no_qty":{"rmsle":2.4594654853668496,"brier":0.17105422749177607,"rate":0.2669036757679288,"actual_rate":0.29508196721311475},"shuffled":{"rmsle":2.4723569256003133,"brier":0.17261375931946105,"rate":0.2642223883851576,"actual_rate":0.29508196721311475},"breadth":{"rmsle":2.4632097820442964,"brier":0.17142415511491338,"rate":0.2747345313354645,"actual_rate":0.29508196721311475},"hazard":{"rmsle":2.469106299896455,"brier":0.17229762934231868,"rate":0.2681837967016052,"actual_rate":0.29508196721311475},"calendar":{"rmsle":2.459058518348036,"brier":0.17091514891191462,"rate":0.2725959507564076,"actual_rate":0.29508196721311475},"stock":{"rmsle":2.4578372214286612,"brier":0.17103914125157746,"rate":0.26473860575042235,"actual_rate":0.29508196721311475},"stock_raw":{"rmsle":2.7509616373000108,"brier":0.20645687160733858,"rate":0.3642319506227691,"actual_rate":0.29508196721311475},"stock_prob":{"rmsle":2.460138438424325,"brier":0.17103914125157746,"rate":0.26473860575042235,"actual_rate":0.29508196721311475},"stock_flat":{"rmsle":2.4598973860626976,"brier":0.1713792851396286,"rate":0.2651688592671697,"actual_rate":0.29508196721311475},"stock_perm":{"rmsle":2.4616365073836435,"brier":0.17150905651650386,"rate":0.2652456414712877,"actual_rate":0.29508196721311475}},"2011-11-09":{"base":{"rmsle":2.535156223876024,"brier":0.1835153863256815,"rate":0.2870318792507698,"actual_rate":0.3412835013523482},"sku":{"rmsle":2.532052644475533,"brier":0.18361354043704217,"rate":0.28759904954437365,"actual_rate":0.3412835013523482},"no_qty":{"rmsle":2.527142361437289,"brier":0.18303518414308664,"rate":0.2892531030948214,"actual_rate":0.3412835013523482},"shuffled":{"rmsle":2.5363137651308283,"brier":0.18361033491560608,"rate":0.2861216188759421,"actual_rate":0.3412835013523482},"breadth":{"rmsle":2.5311672643146617,"brier":0.18309675566756664,"rate":0.2901279148551555,"actual_rate":0.3412835013523482},"hazard":{"rmsle":2.5406625233984808,"brier":0.1846480529932286,"rate":0.28741204694463324,"actual_rate":0.3412835013523482},"calendar":{"rmsle":2.534734093261085,"brier":0.18400258593107652,"rate":0.2903036498862697,"actual_rate":0.3412835013523482},"stock":{"rmsle":2.5271238633344058,"brier":0.1827219521221024,"rate":0.2903634622792106,"actual_rate":0.3412835013523482},"stock_raw":{"rmsle":2.723513922668852,"brier":0.20609880895163754,"rate":0.37768142550399947,"actual_rate":0.3412835013523482},"stock_prob":{"rmsle":2.5257107425209755,"brier":0.1827219521221024,"rate":0.2903634622792106,"actual_rate":0.3412835013523482},"stock_flat":{"rmsle":2.526362810705359,"brier":0.182862319356015,"rate":0.28878304968791163,"actual_rate":0.3412835013523482},"stock_perm":{"rmsle":2.5263751967781674,"brier":0.1827117701910784,"rate":0.2896697139156054,"actual_rate":0.3412835013523482}}},"averages":{"base":{"mean":2.3935809520700535,"delta":0,"wins":0,"low":0,"high":0,"passed":false,"brier":0.16341430552647634,"segments":{"single":1.9753852740805122,"many":2.647547488774557,"lapsed":2.073030802069783,"active":2.574679700684461}},"sku":{"mean":2.3883009964043427,"delta":-0.00527995566571029,"wins":5,"low":-0.010384615379248553,"high":-0.0003340416675097898,"passed":true,"brier":0.16300513848232873,"segments":{"single":1.9725575412273735,"many":2.6408364180886688,"lapsed":2.067372747457879,"active":2.5697675247968337}},"no_qty":{"mean":2.385401037143513,"delta":-0.008179914926540022,"wins":5,"low":-0.012943896703498858,"high":-0.0033687876187019085,"passed":true,"brier":0.1626135675719694,"segments":{"single":1.973191154792076,"many":2.636043287220022,"lapsed":2.0669620301238187,"active":2.5654232096462453}},"shuffled":{"mean":2.395604184470335,"delta":0.0020232324002815716,"wins":2,"low":-0.00100954642010731,"high":0.005022542064794455,"passed":false,"brier":0.1636834264415483,"segments":{"single":1.975279470922849,"many":2.650709522607389,"lapsed":2.0733948158179234,"active":2.577527097058247}},"breadth":{"mean":2.3918803530532147,"delta":-0.001700599016838833,"wins":3,"low":-0.003977270734365557,"high":0.0005043584677181907,"passed":false,"brier":0.16327361986790595,"segments":{"single":1.974859413634833,"many":2.645201559680742,"lapsed":2.0734139301459282,"active":2.5720098223465704}},"hazard":{"mean":2.393581597059547,"delta":6.449894932814004e-7,"wins":2,"low":-0.005417038898406545,"high":0.00515943743976078,"passed":false,"brier":0.16368635562874467,"segments":{"single":1.9735969953123196,"many":2.648332899399274,"lapsed":2.073911369815227,"active":2.574031204635506}},"calendar":{"mean":2.3898694136354783,"delta":-0.0037115384345749016,"wins":5,"low":-0.008614622560727347,"high":0.0011248604464125223,"passed":false,"brier":0.1631898615639064,"segments":{"single":1.9706183542387947,"many":2.644269550731495,"lapsed":2.0698509965006147,"active":2.5700721468605003}},"stock":{"mean":2.386412687280079,"delta":-0.0071682647899744545,"wins":5,"low":-0.012603262857842978,"high":-0.0018486234983139858,"passed":true,"brier":0.16266621762054156,"segments":{"single":1.97223328191442,"many":2.6381439481046414,"lapsed":2.0685824599005866,"active":2.5661880093609932}},"stock_raw":{"mean":2.690736387112895,"delta":0.2971554350428415,"wins":0,"low":0.27180361170023787,"high":0.32286344419918084,"passed":false,"brier":0.20048117402516788,"segments":{"single":2.1567523612348607,"many":3.0098270238071487,"lapsed":2.101079694433837,"active":3.0045171273523854}},"stock_prob":{"mean":2.3860355959199047,"delta":-0.007545356150148219,"wins":5,"low":-0.012580458879280387,"high":-0.0024414744235840237,"passed":true,"brier":0.16266621762054156,"segments":{"single":1.9718299704077005,"many":2.637778708822854,"lapsed":2.0687021295022094,"active":2.5655127534256783}},"stock_flat":{"mean":2.38615555123672,"delta":-0.007425400833333295,"wins":5,"low":-0.012842167120674531,"high":-0.0019059948770974288,"passed":true,"brier":0.16272819395463006,"segments":{"single":1.9728860551644423,"many":2.6374213518258705,"lapsed":2.066204157470089,"active":2.5669799682880483}},"stock_perm":{"mean":2.3862102485005536,"delta":-0.007370703569499426,"wins":5,"low":-0.012617721542469896,"high":-0.0022426388280489297,"passed":true,"brier":0.16268488437758338,"segments":{"single":1.9738325529010337,"many":2.6369722770045625,"lapsed":2.0679132428057,"active":2.566226566573534}}}}};
+const csv = "year,start,customers,model,rmsle,delta_vs_base,brier,mean_probability,observed_rate\r\n2011,2011-07-12,3019,base,2.265681399774068,0.0,0.14927592984992724,0.27994411359735083,0.25107651540245113\r\n2011,2011-07-12,3019,sku,2.2578581852704764,-0.007823214503591469,0.14864707506310806,0.27016087133691735,0.25107651540245113\r\n2011,2011-07-12,3019,no_qty,2.253240326588789,-0.012441073185279095,0.14801160425045923,0.2714583589188726,0.25107651540245113\r\n2011,2011-07-12,3019,shuffled,2.2643586962746003,-0.0013227034994676146,0.14919298345391657,0.2712648715783698,0.25107651540245113\r\n2011,2011-07-12,3019,breadth,2.2643987623673922,-0.0012826374066756685,0.14929476420917756,0.28375877948883527,0.25107651540245113\r\n2011,2011-07-12,3019,hazard,2.2606688405000046,-0.0050125592740633,0.14926054865799454,0.29149277464612827,0.25107651540245113\r\n2011,2011-07-12,3019,calendar,2.265214793067617,-0.0004666067064507118,0.14957725403979388,0.2929549586226195,0.25107651540245113\r\n2011,2011-07-12,3019,stock,2.257599263637077,-0.008082136136990936,0.1485515590412217,0.27009600860292293,0.25107651540245113\r\n2011,2011-07-12,3019,stock_raw,2.618442753916796,0.35276135414272813,0.1939074440617176,0.3668498774092919,0.25107651540245113\r\n2011,2011-07-12,3019,stock_prob,2.2575683671004465,-0.008113032673621401,0.1485515590412217,0.27009600860292293,0.25107651540245113\r\n2011,2011-07-12,3019,stock_flat,2.258084638677443,-0.007596761096624771,0.14858356346108853,0.2749670738907694,0.25107651540245113\r\n2011,2011-07-12,3019,stock_perm,2.2525506576489054,-0.01313074212516252,0.14788215464329538,0.2760115720451424,0.25107651540245113\r\n2011,2011-08-11,3211,base,2.249631307055666,0.0,0.1464643844251261,0.27039372287571756,0.242914979757085\r\n2011,2011-08-11,3211,sku,2.241230454669602,-0.008400852386064361,0.14543416193472677,0.25633616479982724,0.242914979757085\r\n2011,2011-08-11,3211,no_qty,2.240463664476375,-0.009167642579291257,0.14525778359485578,0.25691744971164215,0.242914979757085\r\n2011,2011-08-11,3211,shuffled,2.242798154855329,-0.006833152200337089,0.14565653311650092,0.25971161392386594,0.242914979757085\r\n2011,2011-08-11,3211,breadth,2.2501052826998524,0.00047397564418627525,0.14645527892972493,0.27316583434156716,0.242914979757085\r\n2011,2011-08-11,3211,hazard,2.249697088136406,6.578108073984623e-05,0.14641791733174778,0.2748688888322828,0.242914979757085\r\n2011,2011-08-11,3211,calendar,2.246622772314687,-0.003008534740978952,0.14612240464000445,0.2731170108539202,0.242914979757085\r\n2011,2011-08-11,3211,stock,2.2476121035964747,-0.0020192034591914876,0.1459296988405905,0.2593262361718007,0.242914979757085\r\n2011,2011-08-11,3211,stock_raw,2.6105692077099723,0.3609379006543061,0.19080683893910816,0.35752805573709184,0.242914979757085\r\n2011,2011-08-11,3211,stock_prob,2.2451300762190103,-0.004501230836655878,0.1459296988405905,0.2593262361718007,0.242914979757085\r\n2011,2011-08-11,3211,stock_flat,2.244542680414113,-0.005088626641553073,0.14561825903733172,0.25866505556912683,0.242914979757085\r\n2011,2011-08-11,3211,stock_perm,2.245123263941477,-0.004508043114189064,0.14577789312155293,0.2584568007067736,0.242914979757085\r\n2011,2011-09-10,3370,base,2.4497663851670537,0.0,0.16589368486942946,0.2643106953383712,0.2798219584569733\r\n2011,2011-09-10,3370,sku,2.446239648449359,-0.0035267367176947673,0.1657527631875826,0.2520675265777724,0.2798219584569733\r\n2011,2011-09-10,3370,no_qty,2.446693347848264,-0.0030730373187894955,0.1657090383796694,0.24897500552692975,0.2798219584569733\r\n2011,2011-09-10,3370,shuffled,2.4621933804906035,0.01242699532354985,0.16734352140225695,0.25053025143864716,0.2798219584569733\r\n2011,2011-09-10,3370,breadth,2.4505206738398697,0.000754288672816017,0.16609714541814707,0.2638909783156707,0.2798219584569733\r\n2011,2011-09-10,3370,hazard,2.447773233366387,-0.001993151800666837,0.16580762981843367,0.2583987570398842,0.2798219584569733\r\n2011,2011-09-10,3370,calendar,2.443716891185967,-0.006049493981086673,0.16533191429674254,0.2510011907986614,0.2798219584569733\r\n2011,2011-09-10,3370,stock,2.4418909844037757,-0.007875400763277973,0.1650887368472157,0.2506309823874705,0.2798219584569733\r\n2011,2011-09-10,3370,stock_raw,2.750194413968843,0.3004280288017891,0.20513590656603756,0.34936467482166944,0.2798219584569733\r\n2011,2011-09-10,3370,stock_prob,2.4416303553347682,-0.008136029832285452,0.1650887368472157,0.2506309823874705,0.2798219584569733\r\n2011,2011-09-10,3370,stock_flat,2.4418902403239873,-0.007876144843066424,0.16519754277908655,0.24986035828971928,0.2798219584569733\r\n2011,2011-09-10,3370,stock_perm,2.445365616750576,-0.0044007684164775185,0.1655435474154864,0.2489251484690788,0.2798219584569733\r\n2011,2011-10-10,3721,base,2.4676694444774547,0.0,0.17192214216221746,0.27122564540146643,0.29508196721311475\r\n2011,2011-10-10,3721,sku,2.464124049156745,-0.0035453953207098543,0.17157815178918395,0.26613496002539483,0.29508196721311475\r\n2011,2011-10-10,3721,no_qty,2.4594654853668496,-0.008203959110605119,0.17105422749177607,0.2669036757679288,0.29508196721311475\r\n2011,2011-10-10,3721,shuffled,2.4723569256003133,0.00468748112285855,0.17261375931946105,0.2642223883851576,0.29508196721311475\r\n2011,2011-10-10,3721,breadth,2.4632097820442964,-0.004459662433158318,0.17142415511491338,0.2747345313354645,0.29508196721311475\r\n2011,2011-10-10,3721,hazard,2.469106299896455,0.0014368554190000715,0.17229762934231868,0.2681837967016052,0.29508196721311475\r\n2011,2011-10-10,3721,calendar,2.459058518348036,-0.008610926129418939,0.17091514891191462,0.2725959507564076,0.29508196721311475\r\n2011,2011-10-10,3721,stock,2.4578372214286612,-0.009832223048793498,0.17103914125157746,0.26473860575042235,0.29508196721311475\r\n2011,2011-10-10,3721,stock_raw,2.7509616373000108,0.283292192822556,0.20645687160733858,0.3642319506227691,0.29508196721311475\r\n2011,2011-10-10,3721,stock_prob,2.460138438424325,-0.00753100605312973,0.17103914125157746,0.26473860575042235,0.29508196721311475\r\n2011,2011-10-10,3721,stock_flat,2.4598973860626976,-0.007772058414757144,0.1713792851396286,0.2651688592671697,0.29508196721311475\r\n2011,2011-10-10,3721,stock_perm,2.4616365073836435,-0.0060329370938112525,0.17150905651650386,0.2652456414712877,0.29508196721311475\r\n2011,2011-11-09,4067,base,2.535156223876024,0.0,0.1835153863256815,0.2870318792507698,0.3412835013523482\r\n2011,2011-11-09,4067,sku,2.532052644475533,-0.0031035794004909967,0.18361354043704217,0.28759904954437365,0.3412835013523482\r\n2011,2011-11-09,4067,no_qty,2.527142361437289,-0.008013862438735142,0.18303518414308664,0.2892531030948214,0.3412835013523482\r\n2011,2011-11-09,4067,shuffled,2.5363137651308283,0.001157541254804162,0.18361033491560608,0.2861216188759421,0.3412835013523482\r\n2011,2011-11-09,4067,breadth,2.5311672643146617,-0.003988959561362471,0.18309675566756664,0.2901279148551555,0.3412835013523482\r\n2011,2011-11-09,4067,hazard,2.5406625233984808,0.005506299522456626,0.1846480529932286,0.28741204694463324,0.3412835013523482\r\n2011,2011-11-09,4067,calendar,2.534734093261085,-0.0004221306149392312,0.18400258593107652,0.2903036498862697,0.3412835013523482\r\n2011,2011-11-09,4067,stock,2.5271238633344058,-0.008032360541618377,0.1827219521221024,0.2903634622792106,0.3412835013523482\r\n2011,2011-11-09,4067,stock_raw,2.723513922668852,0.18835769879282793,0.20609880895163754,0.37768142550399947,0.3412835013523482\r\n2011,2011-11-09,4067,stock_prob,2.5257107425209755,-0.009445481355048635,0.1827219521221024,0.2903634622792106,0.3412835013523482\r\n2011,2011-11-09,4067,stock_flat,2.526362810705359,-0.008793413170665065,0.182862319356015,0.28878304968791163,0.3412835013523482\r\n2011,2011-11-09,4067,stock_perm,2.5263751967781674,-0.008781027097856775,0.1827117701910784,0.2896697139156054,0.3412835013523482\r\n2010,2010-07-04,2997,base,2.301251225461103,0.0,0.15233991392809526,0.31061021950589923,0.24290957624290957\r\n2010,2010-07-04,2997,sku,2.290846126776687,-0.010405098684415748,0.15096497156861444,0.30234102420385284,0.24290957624290957\r\n2010,2010-07-04,2997,no_qty,2.2862548556741906,-0.014996369786912211,0.15030506896180695,0.30089158107098163,0.24290957624290957\r\n2010,2010-07-04,2997,shuffled,2.293344511387254,-0.007906714073848686,0.1513450303274686,0.2968492024319215,0.24290957624290957\r\n2010,2010-07-04,2997,breadth,2.302777491201299,0.0015262657401962088,0.15267331945586898,0.3180046942301338,0.24290957624290957\r\n2010,2010-07-04,2997,hazard,2.2943856123836865,-0.006865613077416288,0.15146978329819713,0.3136317273545191,0.24290957624290957\r\n2010,2010-07-04,2997,calendar,2.2942241542495907,-0.007027071211512137,0.15139740083448797,0.3157320974865932,0.24290957624290957\r\n2010,2010-07-04,2997,stock,2.2868081219535985,-0.014443103507504329,0.15032872720373372,0.30193411157526023,0.24290957624290957\r\n2010,2010-07-04,2997,stock_raw,2.6949074420059125,0.39365621654480965,0.2018043125059162,0.3965861715195548,0.24290957624290957\r\n2010,2010-07-04,2997,stock_prob,2.286426382409527,-0.014824843051576053,0.15032872720373372,0.30193411157526023,0.24290957624290957\r\n2010,2010-07-04,2997,stock_flat,2.2905778876846323,-0.010673337776470504,0.15079412821166788,0.3023493389074566,0.24290957624290957\r\n2010,2010-07-04,2997,stock_perm,2.2892077664626007,-0.012043458998502121,0.15066638430579615,0.3019541854420397,0.24290957624290957\r\n2010,2010-08-03,3170,base,2.2441225607456277,0.0,0.14559492566826535,0.28263477889472927,0.2305993690851735\r\n2010,2010-08-03,3170,sku,2.2321337292728938,-0.011988831472733885,0.14420260245772348,0.26530490672334966,0.2305993690851735\r\n2010,2010-08-03,3170,no_qty,2.2295626199103116,-0.014559940835316088,0.14384088369652212,0.2649154495156237,0.2305993690851735\r\n2010,2010-08-03,3170,shuffled,2.2375524471141515,-0.006570113631476193,0.14478475481295777,0.2631282403344733,0.2305993690851735\r\n2010,2010-08-03,3170,breadth,2.243982814861254,-0.00013974588437370983,0.14560871986522123,0.2865787053812045,0.2305993690851735\r\n2010,2010-08-03,3170,hazard,2.2503600471616316,0.006237486416003968,0.14651262961941255,0.29090014231858435,0.2305993690851735\r\n2010,2010-08-03,3170,calendar,2.244519760130957,0.0003971993853295608,0.14586737213078954,0.28423752826981163,0.2305993690851735\r\n2010,2010-08-03,3170,stock,2.238793856225162,-0.0053287045204655215,0.14472818541444968,0.26587888846258545,0.2305993690851735\r\n2010,2010-08-03,3170,stock_raw,2.668016808476825,0.42389424773119755,0.1989570376785616,0.37583450075966185,0.2305993690851735\r\n2010,2010-08-03,3170,stock_prob,2.2365055929750053,-0.007616967770622374,0.14472818541444968,0.26587888846258545,0.2305993690851735\r\n2010,2010-08-03,3170,stock_flat,2.2337649135761266,-0.01035764716950105,0.14407905425452758,0.2656270893740512,0.2305993690851735\r\n2010,2010-08-03,3170,stock_perm,2.235030837499731,-0.009091723245896688,0.144258438692427,0.2675161285076393,0.2305993690851735\r\n2010,2010-09-02,3324,base,2.4369641011020144,0.0,0.16556548309064972,0.25869914499606766,0.2740673886883273\r\n2010,2010-09-02,3324,sku,2.43387584398219,-0.0030882571198245223,0.1650196056987731,0.24474087611442352,0.2740673886883273\r\n2010,2010-09-02,3324,no_qty,2.4389244187125647,0.001960317610550266,0.1655172784936397,0.24374840353612037,0.2740673886883273\r\n2010,2010-09-02,3324,shuffled,2.4384711192053077,0.001507018103293234,0.1659884335974929,0.23978019341259593,0.2740673886883273\r\n2010,2010-09-02,3324,breadth,2.4348124404337477,-0.002151660668266775,0.16517303542037576,0.26102445101099697,0.2740673886883273\r\n2010,2010-09-02,3324,hazard,2.4375648507740357,0.0006007496720212835,0.16555837357256,0.2628769248577324,0.2740673886883273\r\n2010,2010-09-02,3324,calendar,2.4350786636168267,-0.0018854374851877687,0.165380878751889,0.26259704228275177,0.2740673886883273\r\n2010,2010-09-02,3324,stock,2.4355986036717483,-0.0013654974302661493,0.16531748289350318,0.24466131621422585,0.2740673886883273\r\n2010,2010-09-02,3324,stock_raw,2.7297278007974377,0.29276369969542326,0.20313232953395427,0.35678883707206205,0.2740673886883273\r\n2010,2010-09-02,3324,stock_prob,2.436567327348399,-0.0003967737536152427,0.16531748289350318,0.24466131621422585,0.2740673886883273\r\n2010,2010-09-02,3324,stock_flat,2.4401326655326243,0.003168564430609866,0.16568838737022967,0.2437639404998081,0.2740673886883273\r\n2010,2010-09-02,3324,stock_perm,2.4415354263562823,0.004571325254267844,0.16610787440267427,0.24421766353696736,0.2740673886883273\r\n2010,2010-10-02,3578,base,2.5940470889685825,0.0,0.18541141574592102,0.26476838436329814,0.3068753493571828\r\n2010,2010-10-02,3578,sku,2.5946266665969206,0.0005795776283381571,0.18553266154980266,0.25609709229074207,0.3068753493571828\r\n2010,2010-10-02,3578,no_qty,2.595082161625756,0.001035072657173508,0.18553421176166665,0.2561959907667247,0.3068753493571828\r\n2010,2010-10-02,3578,shuffled,2.603554248017304,0.009507159048721459,0.18665841863358287,0.25591378938154696,0.3068753493571828\r\n2010,2010-10-02,3578,breadth,2.59549103695427,0.001443947985687366,0.18561049849172992,0.26743101576964007,0.3068753493571828\r\n2010,2010-10-02,3578,hazard,2.6021986456170283,0.008151556648445801,0.18636771820006293,0.2582704163286262,0.3068753493571828\r\n2010,2010-10-02,3578,calendar,2.6007884649901394,0.0067413760215568885,0.18610232129118764,0.2545713804917955,0.3068753493571828\r\n2010,2010-10-02,3578,stock,2.5952234719121035,0.0011763829435209594,0.18527381311660845,0.25624684173509005,0.3068753493571828\r\n2010,2010-10-02,3578,stock_raw,2.8750448828366144,0.2809977938680319,0.22305543882651188,0.3632351024864917,0.3068753493571828\r\n2010,2010-10-02,3578,stock_prob,2.5937489062182477,-0.0002981827503347745,0.18527381311660845,0.25624684173509005,0.3068753493571828\r\n2010,2010-10-02,3578,stock_flat,2.5936164578459593,-0.000430631122623204,0.18498043405425496,0.26022108275342715,0.3068753493571828\r\n2010,2010-10-02,3578,stock_perm,2.597358174788817,0.0033110858202345383,0.18555905818988064,0.2557311755979267,0.3068753493571828\r\n2010,2010-11-01,3941,base,2.5761190144044255,0.0,0.18438870812888014,0.2948654511849616,0.32529814767825427\r\n2010,2010-11-01,3941,sku,2.565271204361272,-0.010847810043153494,0.1830061633760692,0.30789328017576445,0.32529814767825427\r\n2010,2010-11-01,3941,no_qty,2.5667974871424084,-0.00932152726201707,0.1832002326695994,0.3080578456677239,0.32529814767825427\r\n2010,2010-11-01,3941,shuffled,2.5820378508046957,0.005918836400270244,0.18513273210267206,0.29631861162102696,0.32529814767825427\r\n2010,2010-11-01,3941,breadth,2.572767866709633,-0.003351147694792278,0.18388032834395443,0.2998345895597771,0.32529814767825427\r\n2010,2010-11-01,3941,hazard,2.5754990328002036,-0.0006199816042218309,0.1847849416943596,0.2921876345704426,0.32529814767825427\r\n2010,2010-11-01,3941,calendar,2.575965290867193,-0.00015372353723241972,0.18460644080614613,0.29523301983312666,0.32529814767825427\r\n2010,2010-11-01,3941,stock,2.5666124603396496,-0.009506554064775852,0.18326746618875744,0.3048878833193929,0.32529814767825427\r\n2010,2010-11-01,3941,stock_raw,2.7769865621128966,0.20086754770847115,0.2105917131164956,0.381737703685352,0.32529814767825427\r\n2010,2010-11-01,3941,stock_prob,2.5676846526589356,-0.008434361745489838,0.18326746618875744,0.3048878833193929,0.32529814767825427\r\n2010,2010-11-01,3941,stock_flat,2.562186148450849,-0.013932865953576457,0.18264298429266654,0.3072215926598594,0.32529814767825427\r\n2010,2010-11-01,3941,stock_perm,2.56693849844626,-0.00918051595816527,0.18319009464758534,0.30707123419344257,0.32529814767825427\r\n";
+const models = {
+ sku:[
+   ["История товаров (SKU)", "Product history (SKU)"],
+   ["CatBoost учитывает повторные покупки отдельных товаров. Модель уступила базовой лишь однажды, на 0,00058 RMSLE за период со 2 октября 2010 года.", "The model adds individual product histories to order-level features. It lost only once, by 0.00058 RMSLE in the period starting 2 October 2010."]
+ ],
+ shuffled:[
+   ["Перемешанные корзины", "Shuffled profiles"],
+   ["Товарные признаки перемешаны внутри групп покупателей с похожей частотой и давностью заказов. Средняя ошибка превысила базовую в обоих годах.", "Each customer received a product profile from the same recency and frequency group. Mean error rose above the baseline in both years."]
+ ],
+ no_qty:[
+   ["SKU без трёх признаков количества","SKU without three quantity features"],
+   ["Три новых признака количества убраны. В базовой модели остался типичный размер корзины. Средняя ошибка ниже, чем у полной модели SKU, но в 2010 году этот вариант обошёл базовую модель лишь трижды.", "Three new quantity features were removed. The baseline still includes typical basket size. Mean error fell below the full SKU model’s, but this variant beat the baseline only three times in 2010."]
+ ],
+ hazard:[
+   ["Дневная вероятность заказа","Daily purchase hazard"],
+   ["Модель оценивает шанс остаться без заказа к концу каждого дня. Из него получается вероятность покупки за месяц. Итог почти совпал с базовой моделью в 2011 году и оказался хуже в 2010-м.", "Daily purchase probabilities are combined through a survival function. The result almost matched the baseline in 2011 and was worse in 2010."]
+ ],
+ stock:[
+   ["Симуляция с калибровкой","Calibrated simulation"],
+   ["CatBoost корректирует прогноз по 384 сценариям расхода запасов. Симуляция обошла SKU в 2011 году и уступила ей в 2010-м. Интервалы разницы между ними включают ноль.", "CatBoost corrects the estimates from 384 replenishment scenarios. The simulation leads SKU in 2011 and trails it in 2010. The intervals for the difference between them include zero."]
+ ],
+ stock_raw:[
+   ["Симуляция без калибровки","Uncalibrated simulation"],
+   ["Без калибровки симуляция проиграла во всех десяти периодах. У этого графика другой масштаб.", "Without calibration, the simulation lost in all ten periods. The axis expands to show the larger errors."]
+ ]
+};
+const $ = id => document.getElementById(id);
+let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "ru";
+const t = (ru,en) => lang === "ru" ? ru : en;
+const num = (x,k=5) => x.toFixed(k).replace(".",t(",","."));
+const diff = x => (x < 0 ? "−" : x > 0 ? "+" : "") + num(Math.abs(x));
+const change = n => n<0 ? "better" : n>0 ? "worse" : "";
+function compare(){
+  const key = $("model").value;
+  $("caption").textContent = t(...models[key][1]);
+  const limit = key === "stock_raw" ? .5 : .02;
+  const zero = key === "stock_raw" ? 0 : 50;
+  let rows = "";
+  $("plots").innerHTML = ["2011","2010"].map(year=>{
+    const group = metrics[year];
+    const s = group.averages[key];
+    const base = group.averages.base;
+    const bars = Object.entries(group.metrics).map(([day,m],i)=>{
+      const x = m[key].rmsle;
+      const b = m.base.rmsle;
+      const d = x - b;
+      const size = Math.abs(d) / limit * (100-zero);
+      const left = d<0 ? zero-size : zero;
+      const date = new Date(day+"T00:00:00Z");
+      const short = day.slice(8)+"."+day.slice(5,7);
+      const label = t(short,date.toLocaleString("en-GB",{month:"short",day:"numeric",timeZone:"UTC"}));
+      rows += '<tr><td>'+day+'</td><td>'+group.counts[i]+'</td><td>'+num(b)+'</td><td>'+num(x)+'</td><td class="'+change(d)+'">'+diff(d)+'</td></tr>';
+      return '<div class="bar"><time datetime="'+day+'">'+label+'</time><span aria-hidden="true" class="track '+change(d)+'" style="--zero:'+zero+'%"><i style="left:'+left+'%;width:'+size+'%"></i></span><b class="'+change(d)+'">'+diff(d)+'</b></div>';
+    }).join("");
+    const start = zero ? "−"+num(limit,2) : "0";
+    return '<div class="plot"><div class="plotHead"><strong>'+year+'</strong><span class="small">'+t("Лучше базы","Below baseline")+' &nbsp; '+s.wins+' / 5</span></div>'+
+      '<div class="axis"><span>'+t("Старт","Start")+'</span><span><i>'+start+'</i>'+(zero?'<i>0</i>':'')+'<i>+'+num(limit,2)+'</i></span><span>Δ RMSLE</span></div>'+
+      bars+'<div class="stats">'+t("Средняя RMSLE","Mean RMSLE")+' &nbsp; <strong>'+num(base.mean)+' → '+num(s.mean)+'</strong></div>'+
+      '<div class="interval">Δ '+diff(s.delta)+' · '+t("95% ДИ","95% CI")+' ['+diff(s.low)+t(' … ', ', ')+diff(s.high)+']</div></div>';
+  }).join("");
+  $("rows").innerHTML = rows;
+}
+function language(next){
+  const key = $("model").value || "sku";
+  lang=next;
+  document.documentElement.lang=lang;
+  document.title=t("Прогноз трат за 30 дней · Владимир Гаранин","Forecasting 30-day spend · Vladimir Garanin");
+  for (const id of ["en","ru"]) $(id).setAttribute("aria-pressed",id===lang);
+  $("model").replaceChildren(...Object.entries(models).map(([k,item])=>new Option(t(...item[0]), k)));
+  $("model").value=key;
+  compare();
+}
+$("model").onchange=compare;
+$("swap").onclick=()=>{
+  $("model").value="shuffled";
+  compare();
+  $("model").focus({preventScroll:true});
+  document.querySelector(".tools").scrollIntoView({block:"start"});
+};
+for(const id of ["ru","en"]) $(id).onclick=()=>{
+  language(id);
+  if(location.protocol.startsWith("http")){
+    const url=new URL(location.href);
+    url.searchParams.set("lang",id);
+    history.replaceState(null,"",url);
+  }
+};
+$("csv").href = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+language(lang);
+</script>
+</body>
+</html>
